@@ -24,6 +24,7 @@ public partial class MainWindow : Window
 
     private readonly SettingsService _settings = new();
     private readonly ScreenCaptureService _capture = new();
+    private readonly DesktopContextService _desktopContext = new();
     private readonly ModelPlannerService _planner = new();
     private readonly ComputerControlService _computer = new();
     private readonly VoiceInputService _voice = new();
@@ -91,7 +92,7 @@ public partial class MainWindow : Window
         }
 
         var consent = MessageBox.Show(this,
-            "Aster will capture one still image of your primary display and send it with your instruction to the model provider configured in Settings. The provider's own data-retention policy applies. No continuous screen recording is used by this workflow. Continue?",
+            "Aster will capture one still image of your primary display and read a limited accessibility outline of the foreground window (control labels only; it does not read text-field contents or password fields). The image, your instruction and that outline will be sent to the model provider configured in Settings. The provider's own data-retention policy applies. No continuous screen recording is used. Continue?",
             "Screen sharing consent", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (consent != MessageBoxResult.Yes)
         {
@@ -104,14 +105,15 @@ public partial class MainWindow : Window
         {
             SetBusy(true, "Capturing screen…");
             AddMessage("You", instruction);
-            _history.Record("Request", "A desktop task was submitted after screen-sharing consent");
+            _history.Record("Request", "A desktop task was submitted after screen and accessibility-context consent");
+            var accessibilityOutline = _desktopContext.ReadForegroundOutline();
             var screenshot = await _capture.CapturePrimaryScreenAsync();
             ShowPreview(screenshot);
             CaptureMeta.Text = DateTime.Now.ToString("t") + " • one-time capture";
             SetStatus("Planning…");
             _cts = new CancellationTokenSource();
             _plan = await _planner.CreatePlanAsync(config.BaseUrl, config.Model, _settings.GetApiKey(),
-                instruction, screenshot, _cts.Token);
+                instruction, screenshot, _cts.Token, accessibilityOutline);
 
             var screen = _capture.GetPrimaryScreenSize();
             SafetyPolicy.Validate(_plan, screen.Width, screen.Height);
