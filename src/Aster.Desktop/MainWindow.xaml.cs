@@ -1,0 +1,262 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Aster.Desktop.Models;
+using Aster.Desktop.Services;
+
+namespace Aster.Desktop;
+
+public partial class MainWindow : Window
+{
+    private const int HotKeyId = 0xA57;
+    private const uint ModAlt = 0x0001, ModControl = 0x0002, VkPause = 0x13;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
+    [DllImport("user32.dll")]
+    private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+
+    private readonly SettingsService _settings = new();
+    private readonly ScreenCaptureService _capture = new();
+    private readonly ModelPlannerService _planner = new();
+    private readonly ComputerControlService _computer = new();
+    private readonly VoiceInputService _voice = new();
+    private AutomationPlan? _plan;
+    private CancellationTokenSource? _cts;
+    private bool _stopped;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _voice.TranscriptReady += (_, text) => Dispatcher.Invoke(() =>
+            PromptBox.Text = string.IsNullOrWhiteSpace(PromptBox.Text) ? text : PromptBox.Text + " " + text);
+        _voice.StatusChanged += (_, status) => Dispatcher.Invoke(() => SetStatus(status));
+        Loaded += (_, _) => RegisterStopHotKey();
+        Closed += (_, _) =>
+        {
+            _voice.Dispose();
+            _cts?.Cancel();
+            UnregisterHotKey(new WindowInteropHelper(this).Handle, HotKeyId);
+        };
+    }
+
+    private void RegisterStopHotKey()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        RegisterHotKey(handle, HotKeyId, ModControl | ModAlt, VkPause);
+        HwndSource.FromHwnd(handle)?.AddHook(WindowMessageHook);
+    }
+
+    private IntPtr WindowMessageHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == 0x0312 && wParam.ToInt32() == HotKeyId)
+        {
+            StopRun();
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
+    private async void Plan_Click(object sender, RoutedEventArgs e)
+    {
+        var instruction = PromptBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(instruction))
+        {
+            MessageBox.Show(this, "Describe the task first.", "Aster", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var config = _settings.Load();
+        if (string.IsNullOrWhiteSpace(config.Model) || string.IsNullOrWhiteSpace(_settings.GetApiKey()))
+        {
+            Settings_Click(sender, e);
+            return;
+        }
+
+        try
+        {
+            SetBusy(true, "Capturing screen…");
+            AddMessage("You", instruction);
+            var screenshot = await _capture.CapturePrimaryScreenAsync();
+            ShowPreview(screenshot);
+            CaptureMeta.Text = DateTime.Now.ToString("t") + " • one-time capture";
+            SetStatus("Planning…");
+            _cts = new CancellationTokenSource();
+            _plan = await _planner.CreatePlanAsync(config.BaseUrl, config.Model, _settings.GetApiKey(),
+                instruction, screenshot, _cts.Token);
+
+            var screen = _capture.GetPrimaryScreenSize();
+            SafetyPolicy.Validate(_plan, screen.Width, screen.Height);
+            PlanList.Items.Clear();
+            foreach (var action in _plan.Actions) PlanList.Items.Add(action.ToString());
+            PlanCount.Text = _plan.Actions.Count + " actions";
+            RunPlanButton.IsEnabled = _plan.Actions.Count > 0;
+            AddMessage("Aster", _plan.Message);
+            SetStatus("Plan ready for review");
+        }
+        catch (Exception ex)
+        {
+            AddMessage("Aster", "I couldn't create a safe plan: " + ex.Message);
+            SetStatus("Needs attention");
+            _plan = null;
+            RunPlanButton.IsEnabled = false;
+        }
+        finally { SetBusy(false, StatusText.Text); }
+    }
+
+    private async void RunPlan_Click(object sender, RoutedEventArgs e)
+    {
+        if (_plan is null || _plan.Actions.Count == 0) return;
+        var preview = string.Join(Environment.NewLine, _plan.Actions.Select((a, i) => $"{i + 1}. {a}"));
+        var answer = MessageBox.Show(this,
+            "Review these actions. They will control your active desktop.\n\n" + preview + "\n\nProceed?",
+            "Approve desktop actions", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            _stopped = false;
+            _cts = new CancellationTokenSource();
+            SetBusy(true, "Executing approved plan…");
+            StopButton.IsEnabled = true;
+            await _computer.ExecuteAsync(_plan, () => _stopped,
+                text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token);
+            AddMessage("Aster", "The approved action plan finished.");
+            SetStatus("Completed");
+        }
+        catch (OperationCanceledException)
+        {
+            AddMessage("Aster", "Execution stopped. You are back in control.");
+            SetStatus("Stopped");
+        }
+        catch (Exception ex)
+        {
+            AddMessage("Aster", "Execution halted: " + ex.Message);
+            SetStatus("Halted");
+        }
+        finally
+        {
+            SetBusy(false, StatusText.Text);
+            StopButton.IsEnabled = false;
+            RunPlanButton.IsEnabled = false;
+            _plan = null;
+        }
+    }
+
+    private void Stop_Click(object sender, RoutedEventArgs e) => StopRun();
+
+    private void StopRun()
+    {
+        _stopped = true;
+        _cts?.Cancel();
+        Dispatcher.Invoke(() =>
+        {
+            StopButton.IsEnabled = false;
+            RunPlanButton.IsEnabled = false;
+            SetStatus("Stop requested");
+        });
+    }
+
+    private void Voice_Click(object sender, RoutedEventArgs e)
+    {
+        if (VoiceButton.Content?.ToString()?.Contains("Stop") == true)
+        {
+            _voice.Stop();
+            VoiceButton.Content = "Voice";
+        }
+        else if (_voice.Start()) VoiceButton.Content = "Stop voice";
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        new SettingsWindow(_settings) { Owner = this }.ShowDialog();
+        SetStatus("Settings checked");
+    }
+
+    private void NewSession_Click(object sender, RoutedEventArgs e)
+    {
+        PromptBox.Clear();
+        ConversationPanel.Children.Clear();
+        PlanList.Items.Clear();
+        PlanCount.Text = "0 actions";
+        RunPlanButton.IsEnabled = false;
+        _plan = null;
+        PreviewImage.Source = null;
+        PreviewImage.Visibility = Visibility.Collapsed;
+        PreviewPlaceholder.Visibility = Visibility.Visible;
+        CaptureMeta.Text = "Not captured";
+        SetStatus("Ready");
+    }
+
+    private void History_Click(object sender, RoutedEventArgs e) =>
+        MessageBox.Show(this, "Session history is not persisted in this preview build.", "Activity history",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+
+    private void ShowPreview(byte[] bytes)
+    {
+        var bitmap = new BitmapImage();
+        using var stream = new MemoryStream(bytes);
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.StreamSource = stream;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        PreviewImage.Source = bitmap;
+        PreviewImage.Visibility = Visibility.Visible;
+        PreviewPlaceholder.Visibility = Visibility.Collapsed;
+    }
+
+    private void AddMessage(string speaker, string message)
+    {
+        var card = new System.Windows.Controls.Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(32, 38, 49)),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(13),
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        var stack = new System.Windows.Controls.StackPanel();
+        stack.Children.Add(new System.Windows.Controls.TextBlock
+        {
+            Text = speaker.ToUpperInvariant(),
+            Foreground = new SolidColorBrush(Color.FromRgb(183, 243, 107)),
+            FontSize = 10, FontWeight = FontWeights.Bold
+        });
+        stack.Children.Add(new System.Windows.Controls.TextBlock
+        {
+            Text = message, Foreground = Brushes.WhiteSmoke, FontSize = 12,
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 0)
+        });
+        card.Child = stack;
+        ConversationPanel.Children.Add(card);
+    }
+
+    private void SetStatus(string text)
+    {
+        StatusText.Text = text;
+        StatusDot.Fill = text.IndexOf("stop", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         text.IndexOf("halt", StringComparison.OrdinalIgnoreCase) >= 0
+            ? new SolidColorBrush(Color.FromRgb(255, 110, 110))
+            : new SolidColorBrush(Color.FromRgb(183, 243, 107));
+    }
+
+    private void SetBusy(bool busy, string status)
+    {
+        foreach (var button in FindButtons(this))
+            if (button.Content?.ToString()?.Contains("Capture") == true) button.IsEnabled = !busy;
+        if (!busy) SetStatus(status);
+        if (!busy) StopButton.IsEnabled = false;
+    }
+
+    private static IEnumerable<System.Windows.Controls.Button> FindButtons(DependencyObject parent)
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is System.Windows.Controls.Button button) yield return button;
+            foreach (var nested in FindButtons(child)) yield return nested;
+        }
+    }
+}
