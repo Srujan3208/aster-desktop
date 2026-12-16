@@ -27,6 +27,8 @@ public partial class MainWindow : Window
     private readonly ModelPlannerService _planner = new();
     private readonly ComputerControlService _computer = new();
     private readonly VoiceInputService _voice = new();
+    private readonly VoiceOutputService _voiceOutput = new();
+    private string _lastResponse = string.Empty;
     private AutomationPlan? _plan;
     private CancellationTokenSource? _cts;
     private bool _stopped;
@@ -37,10 +39,16 @@ public partial class MainWindow : Window
         _voice.TranscriptReady += (_, text) => Dispatcher.Invoke(() =>
             PromptBox.Text = string.IsNullOrWhiteSpace(PromptBox.Text) ? text : PromptBox.Text + " " + text);
         _voice.StatusChanged += (_, status) => Dispatcher.Invoke(() => SetStatus(status));
+        _voiceOutput.StatusChanged += (_, status) => Dispatcher.Invoke(() =>
+        {
+            SetStatus(status);
+            StopSpeechButton.IsEnabled = status.StartsWith("Speaking", StringComparison.OrdinalIgnoreCase);
+        });
         Loaded += (_, _) => RegisterStopHotKey();
         Closed += (_, _) =>
         {
             _voice.Dispose();
+            _voiceOutput.Dispose();
             _cts?.Cancel();
             UnregisterHotKey(new WindowInteropHelper(this).Handle, HotKeyId);
         };
@@ -97,6 +105,8 @@ public partial class MainWindow : Window
             foreach (var action in _plan.Actions) PlanList.Items.Add(action.ToString());
             PlanCount.Text = _plan.Actions.Count + " actions";
             RunPlanButton.IsEnabled = _plan.Actions.Count > 0;
+            _lastResponse = _plan.Message;
+            SpeakResponseButton.IsEnabled = !string.IsNullOrWhiteSpace(_lastResponse);
             AddMessage("Aster", _plan.Message);
             SetStatus("Plan ready for review");
         }
@@ -173,6 +183,27 @@ public partial class MainWindow : Window
         else if (_voice.Start()) VoiceButton.Content = "Stop voice";
     }
 
+    private void SpeakResponse_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_lastResponse)) return;
+        try
+        {
+            _voiceOutput.Speak(_lastResponse);
+            StopSpeechButton.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            AddMessage("Aster", "Speech output could not start: " + ex.Message);
+            StopSpeechButton.IsEnabled = false;
+        }
+    }
+
+    private void StopSpeech_Click(object sender, RoutedEventArgs e)
+    {
+        _voiceOutput.Stop();
+        StopSpeechButton.IsEnabled = false;
+    }
+
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
         new SettingsWindow(_settings) { Owner = this }.ShowDialog();
@@ -183,6 +214,10 @@ public partial class MainWindow : Window
     {
         PromptBox.Clear();
         ConversationPanel.Children.Clear();
+        _lastResponse = string.Empty;
+        SpeakResponseButton.IsEnabled = false;
+        _voiceOutput.Stop();
+        StopSpeechButton.IsEnabled = false;
         PlanList.Items.Clear();
         PlanCount.Text = "0 actions";
         RunPlanButton.IsEnabled = false;
