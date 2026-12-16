@@ -57,14 +57,20 @@ public sealed class ModelPlannerService
             throw new InvalidOperationException($"Provider returned {(int)response.StatusCode}: {body.Substring(0, Math.Min(body.Length, 500))}");
 
         using var json = JsonDocument.Parse(body);
-        var content = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-        if (string.IsNullOrWhiteSpace(content)) throw new InvalidOperationException("Model returned an empty plan.");
+        var responseContent = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+        if (string.IsNullOrWhiteSpace(responseContent))
+            throw new InvalidOperationException("Model returned an empty plan.");
 
-        content = content.Trim();
-        if (content.StartsWith("```"))
+        var content = responseContent.Trim();
+        if (content.StartsWith("```", StringComparison.Ordinal))
         {
-            content = content.Replace("```json", "", StringComparison.OrdinalIgnoreCase)
-                             .Replace("```", "").Trim();
+            var firstLineEnd = content.IndexOf('\n');
+            if (firstLineEnd >= 0)
+                content = content.Substring(firstLineEnd + 1);
+            var closingFence = content.LastIndexOf("```", StringComparison.Ordinal);
+            if (closingFence >= 0)
+                content = content.Substring(0, closingFence);
+            content = content.Trim();
         }
         return JsonSerializer.Deserialize<AutomationPlan>(content,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
