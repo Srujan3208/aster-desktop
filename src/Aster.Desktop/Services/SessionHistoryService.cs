@@ -59,7 +59,8 @@ public sealed class SessionHistoryService
             try
             {
                 var safeCount = Math.Max(1, Math.Min(count, 200));
-                return ReadUnsafe().Skip(Math.Max(0, ReadUnsafe().Count - safeCount)).Reverse().ToArray();
+                var entries = ReadUnsafe();
+                return entries.Skip(Math.Max(0, entries.Count - safeCount)).Reverse().ToArray();
             }
             catch (IOException) { return Array.Empty<ActivityEntry>(); }
             catch (UnauthorizedAccessException) { return Array.Empty<ActivityEntry>(); }
