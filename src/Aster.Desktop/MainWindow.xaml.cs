@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     private readonly ComputerControlService _computer = new();
     private readonly VoiceInputService _voice = new();
     private readonly VoiceOutputService _voiceOutput = new();
+    private readonly SessionHistoryService _history = new();
     private string _lastResponse = string.Empty;
     private AutomationPlan? _plan;
     private CancellationTokenSource? _cts;
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _history.Record("Application", "Aster Desktop started");
         _voice.TranscriptReady += (_, text) => Dispatcher.Invoke(() =>
             PromptBox.Text = string.IsNullOrWhiteSpace(PromptBox.Text) ? text : PromptBox.Text + " " + text);
         _voice.StatusChanged += (_, status) => Dispatcher.Invoke(() => SetStatus(status));
@@ -47,6 +49,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) => RegisterStopHotKey();
         Closed += (_, _) =>
         {
+            _history.Record("Application", "Aster Desktop closed");
             _voice.Dispose();
             _voiceOutput.Dispose();
             _cts?.Cancel();
@@ -91,6 +94,7 @@ public partial class MainWindow : Window
         {
             SetBusy(true, "Capturing screen…");
             AddMessage("You", instruction);
+            _history.Record("Request", "A desktop task was submitted");
             var screenshot = await _capture.CapturePrimaryScreenAsync();
             ShowPreview(screenshot);
             CaptureMeta.Text = DateTime.Now.ToString("t") + " • one-time capture";
@@ -108,11 +112,13 @@ public partial class MainWindow : Window
             _lastResponse = _plan.Message;
             SpeakResponseButton.IsEnabled = !string.IsNullOrWhiteSpace(_lastResponse);
             AddMessage("Aster", _plan.Message);
+            _history.Record("Plan", $"A plan with {_plan.Actions.Count} validated actions was prepared");
             SetStatus("Plan ready for review");
         }
         catch (Exception ex)
         {
             AddMessage("Aster", "I couldn't create a safe plan: " + ex.Message);
+            _history.Record("Planning failed", ex.GetType().Name);
             SetStatus("Needs attention");
             _plan = null;
             RunPlanButton.IsEnabled = false;
@@ -127,7 +133,11 @@ public partial class MainWindow : Window
         var answer = MessageBox.Show(this,
             "Review these actions. They will control your active desktop.\n\n" + preview + "\n\nProceed?",
             "Approve desktop actions", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (answer != MessageBoxResult.Yes) return;
+        if (answer != MessageBoxResult.Yes)
+        {
+            _history.Record("Plan declined", "The proposed action plan was not executed");
+            return;
+        }
 
         try
         {
@@ -135,19 +145,23 @@ public partial class MainWindow : Window
             _cts = new CancellationTokenSource();
             SetBusy(true, "Executing approved plan…");
             StopButton.IsEnabled = true;
+            _history.Record("Execution", "User approved desktop automation");
             await _computer.ExecuteAsync(_plan, () => _stopped,
                 text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token);
             AddMessage("Aster", "The approved action plan finished.");
+            _history.Record("Completed", "Approved desktop automation finished");
             SetStatus("Completed");
         }
         catch (OperationCanceledException)
         {
             AddMessage("Aster", "Execution stopped. You are back in control.");
+            _history.Record("Stopped", "Desktop automation yielded control");
             SetStatus("Stopped");
         }
         catch (Exception ex)
         {
             AddMessage("Aster", "Execution halted: " + ex.Message);
+            _history.Record("Execution halted", ex.GetType().Name);
             SetStatus("Halted");
         }
         finally
@@ -165,6 +179,7 @@ public partial class MainWindow : Window
     {
         _stopped = true;
         _cts?.Cancel();
+        _history.Record("Stop requested", "User requested immediate cancellation");
         Dispatcher.Invoke(() =>
         {
             StopButton.IsEnabled = false;
@@ -179,8 +194,13 @@ public partial class MainWindow : Window
         {
             _voice.Stop();
             VoiceButton.Content = "Voice";
+            _history.Record("Voice", "Speech recognition stopped");
         }
-        else if (_voice.Start()) VoiceButton.Content = "Stop voice";
+        else if (_voice.Start())
+        {
+            VoiceButton.Content = "Stop voice";
+            _history.Record("Voice", "Speech recognition started");
+        }
     }
 
     private void SpeakResponse_Click(object sender, RoutedEventArgs e)
@@ -207,6 +227,7 @@ public partial class MainWindow : Window
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
         new SettingsWindow(_settings) { Owner = this }.ShowDialog();
+        _history.Record("Settings", "Settings dialog opened");
         SetStatus("Settings checked");
     }
 
@@ -226,12 +247,19 @@ public partial class MainWindow : Window
         PreviewImage.Visibility = Visibility.Collapsed;
         PreviewPlaceholder.Visibility = Visibility.Visible;
         CaptureMeta.Text = "Not captured";
+        _history.Record("Session", "New in-memory session started");
         SetStatus("Ready");
     }
 
-    private void History_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show(this, "Session history is not persisted in this preview build.", "Activity history",
-            MessageBoxButton.OK, MessageBoxImage.Information);
+    private void History_Click(object sender, RoutedEventArgs e)
+    {
+        var entries = _history.ReadRecent();
+        var text = entries.Count == 0
+            ? "No activity has been recorded yet."
+            : string.Join(Environment.NewLine, entries.Select(item =>
+                $"{item.Timestamp.LocalDateTime:g}  {item.Event} — {item.Detail}"));
+        MessageBox.Show(this, text, "Recent activity (stored locally)", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
 
     private void ShowPreview(byte[] bytes)
     {
