@@ -7,7 +7,7 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 1 | replica-recon | Complete (baseline) | docs/RECONNAISSANCE.md; public-source-only scope |
 | 2 | replica-architect | Complete (design baseline) | docs/ARCHITECTURE.md, docs/ARCHITECTURE_DECISIONS.md, docs/THREAT_MODEL.md |
 | 3 | replica-design | Complete (specification) | docs/DESIGN.md, docs/INTERACTION_SPEC.md, docs/ACCESSIBILITY.md |
-| 4 | replica-build | In progress | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history; latest Windows CI run for compatibility fix pending |
+| 4 | replica-build | In progress | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history, strict per-action schema validation and provider-error redaction; Windows CI verification pending |
 | 5 | replica-backend | Pending | local-first model gateway and secure configuration |
 | 6 | replica-test | Pending | automated tests plus Windows manual verification |
 | 7 | replica-diff | Pending | evidence-based capability gap analysis |
