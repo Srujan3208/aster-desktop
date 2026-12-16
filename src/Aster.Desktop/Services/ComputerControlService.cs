@@ -1,5 +1,5 @@
-using System.Runtime.InteropServices;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using Keys = System.Windows.Forms.Keys;
 using Aster.Desktop.Models;
 
@@ -7,19 +7,69 @@ namespace Aster.Desktop.Services;
 
 public sealed class ComputerControlService
 {
-    private const uint LeftDown = 0x0002, LeftUp = 0x0004, KeyUp = 0x0002;
+    private const uint LeftDown = 0x0002;
+    private const uint LeftUp = 0x0004;
+    private const uint KeyUp = 0x0002;
+    private const uint KeyEventUnicode = 0x0004;
+    private const uint InputMouse = 0;
+    private const uint InputKeyboard = 1;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetCursorPos(int x, int y);
-    [DllImport("user32.dll")]
+
+    [DllImport("user32.dll", SetLastError = true)]
     private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
-    [DllImport("user32.dll")]
+
+    [DllImport("user32.dll", SetLastError = true)]
     private static extern void keybd_event(byte virtualKey, byte scanCode, uint flags, UIntPtr extraInfo);
-    [DllImport("user32.dll")]
+
+    [DllImport("user32.dll", SetLastError = true)]
     private static extern bool GetCursorPos(out POINT point);
 
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint inputCount, INPUT[] inputs, int inputSize);
+
     [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X; public int Y; }
+    private struct POINT
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct INPUT
+    {
+        public uint Type;
+        public InputUnion Data;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)] public MOUSEINPUT Mouse;
+        [FieldOffset(0)] public KEYBDINPUT Keyboard;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int Dx;
+        public int Dy;
+        public uint MouseData;
+        public uint Flags;
+        public uint Time;
+        public UIntPtr ExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort VirtualKey;
+        public ushort Scan;
+        public uint Flags;
+        public uint Time;
+        public UIntPtr ExtraInfo;
+    }
 
     public async Task ExecuteAsync(AutomationPlan plan, Func<bool> stopped,
         Action<string> report, CancellationToken token)
@@ -29,6 +79,7 @@ public sealed class ComputerControlService
         {
             token.ThrowIfCancellationRequested();
             if (stopped()) throw new OperationCanceledException("Stopped by user.");
+
             switch (action.Type.ToLowerInvariant())
             {
                 case "click":
@@ -36,37 +87,87 @@ public sealed class ComputerControlService
                         throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not position the pointer.");
                     expectedCursor = new POINT { X = action.X.Value, Y = action.Y.Value };
                     await Task.Delay(100, token);
+                    token.ThrowIfCancellationRequested();
                     mouse_event(LeftDown, 0, 0, 0, UIntPtr.Zero);
-                    mouse_event(LeftUp, 0, 0, 0, UIntPtr.Zero);
-                    report($"Clicked at {action.X}, {action.Y}.");
-                    break;
-                case "type":
-                    System.Windows.Clipboard.SetText(action.Text ?? "");
-                    Press(Keys.ControlKey);
                     try
                     {
-                        Press(Keys.V);
+                        await Task.Delay(35, token);
                     }
                     finally
                     {
-                        Release(Keys.V);
-                        Release(Keys.ControlKey);
+                        // Always release the mouse button, even when cancellation arrives mid-click.
+                        mouse_event(LeftUp, 0, 0, 0, UIntPtr.Zero);
                     }
-                    report("Pasted approved text.");
+                    report($"Clicked at {action.X}, {action.Y}.");
                     break;
+
+                case "type":
+                    await SendUnicodeTextAsync(action.Text ?? string.Empty, token);
+                    report("Entered approved text without changing the clipboard.");
+                    break;
+
                 case "press":
-                    PressShortcut(action.Key ?? "");
+                    token.ThrowIfCancellationRequested();
+                    PressShortcut(action.Key ?? string.Empty);
                     report($"Pressed {action.Key}.");
                     break;
+
                 case "wait":
                     await Task.Delay(action.Milliseconds!.Value, token);
                     report($"Waited {action.Milliseconds} ms.");
                     break;
+
+                default:
+                    throw new InvalidOperationException($"Unsupported action '{action.Type}'.");
             }
+
             await Task.Delay(160, token);
             if (GetCursorPos(out var currentCursor) &&
                 (currentCursor.X != expectedCursor.X || currentCursor.Y != expectedCursor.Y))
                 throw new OperationCanceledException("Manual cursor movement detected. Automation yielded control to you.");
+        }
+    }
+
+    private static async Task SendUnicodeTextAsync(string text, CancellationToken token)
+    {
+        foreach (var character in text)
+        {
+            token.ThrowIfCancellationRequested();
+            var input = new[]
+            {
+                new INPUT
+                {
+                    Type = InputKeyboard,
+                    Data = new InputUnion
+                    {
+                        Keyboard = new KEYBDINPUT { Scan = character, Flags = KeyEventUnicode }
+                    }
+                },
+                new INPUT
+                {
+                    Type = InputKeyboard,
+                    Data = new InputUnion
+                    {
+                        Keyboard = new KEYBDINPUT { Scan = character, Flags = KeyEventUnicode | KeyUp }
+                    }
+                }
+            };
+
+            var sent = SendInput((uint)input.Length, input, Marshal.SizeOf<INPUT>());
+            if (sent != input.Length)
+            {
+                // Best-effort key-up for the current character if Windows accepted only key-down.
+                if (sent == 1)
+                {
+                    var release = input[1];
+                    SendInput(1, new[] { release }, Marshal.SizeOf<INPUT>());
+                }
+                throw new Win32Exception(Marshal.GetLastWin32Error(),
+                    "Windows could not enter the complete approved text.");
+            }
+
+            // Yield between characters so Stop can be observed promptly.
+            await Task.Yield();
         }
     }
 
