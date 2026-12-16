@@ -54,7 +54,8 @@ public sealed class ModelPlannerService
         using var response = await _http.SendAsync(request, token);
         var body = await response.Content.ReadAsStringAsync();
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Provider returned {(int)response.StatusCode}: {body.Substring(0, Math.Min(body.Length, 500))}");
+            throw new InvalidOperationException(
+                $"The configured provider returned HTTP {(int)response.StatusCode} ({response.StatusCode}). Check the endpoint, model and provider dashboard.");
 
         using var json = JsonDocument.Parse(body);
         var responseContent = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
