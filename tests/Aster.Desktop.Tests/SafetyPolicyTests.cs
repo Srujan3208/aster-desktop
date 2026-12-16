@@ -1,0 +1,51 @@
+using Aster.Desktop.Models;
+using Aster.Desktop.Services;
+using Xunit;
+
+namespace Aster.Desktop.Tests;
+
+public sealed class SafetyPolicyTests
+{
+    [Fact]
+    public void AcceptsClickInsideScreen()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "click", X = 10, Y = 20 }] };
+        SafetyPolicy.Validate(plan, 1920, 1080);
+    }
+
+    [Fact]
+    public void RejectsClickOutsideScreen()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "click", X = 1920, Y = 20 }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsSensitiveText()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "type", Text = "enter password" }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsUnknownAction()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "run_shell" }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsMoreThanTwentyActions()
+    {
+        var plan = new AutomationPlan { Actions = Enumerable.Range(0, 21)
+            .Select(_ => new AutomationAction { Type = "wait", Milliseconds = 1 }).ToList() };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsUnapprovedShortcut()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "press", Key = "WIN+R" }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+}
