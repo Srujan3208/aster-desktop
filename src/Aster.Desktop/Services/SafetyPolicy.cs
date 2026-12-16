@@ -1,0 +1,59 @@
+using Aster.Desktop.Models;
+
+namespace Aster.Desktop.Services;
+
+public static class SafetyPolicy
+{
+    private static readonly HashSet<string> AllowedKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TAB","ENTER","ESC","ESCAPE","BACKSPACE","DELETE","SPACE","UP","DOWN","LEFT","RIGHT",
+        "HOME","END","PAGEUP","PAGEDOWN","CTRL+A","CTRL+C","CTRL+V","CTRL+X","CTRL+Z",
+        "CTRL+S","CTRL+F","CTRL+L","ALT+TAB","SHIFT+TAB"
+    };
+
+    private static readonly string[] SensitiveTerms =
+    {
+        "password","passcode","one-time code","otp","verification code","credit card","cvv",
+        "bank account","payment","purchase","delete permanently","send message","send email",
+        "submit order","transfer money","change password","security settings"
+    };
+
+    public static void Validate(AutomationPlan plan, int width, int height)
+    {
+        if (plan is null || plan.Actions is null)
+            throw new InvalidOperationException("The model returned an incomplete action plan.");
+        if (plan.Actions.Count > 20) throw new InvalidOperationException("Plans are limited to 20 actions.");
+        foreach (var action in plan.Actions)
+        {
+            if (action is null || string.IsNullOrWhiteSpace(action.Type))
+                throw new InvalidOperationException("The plan contains an empty action.");
+            switch (action.Type.ToLowerInvariant())
+            {
+                case "click":
+                    if (action.X is null || action.Y is null || action.X < 0 || action.Y < 0 ||
+                        action.X >= width || action.Y >= height)
+                        throw new InvalidOperationException("Click coordinate is outside the screen.");
+                    break;
+                case "type":
+                    if (string.IsNullOrWhiteSpace(action.Text) || action.Text.Length > 1000)
+                        throw new InvalidOperationException("Text must contain 1–1000 characters.");
+                    if (ContainsSensitiveIntent(action.Text))
+                        throw new InvalidOperationException("Sensitive or high-impact text must be entered manually.");
+                    break;
+                case "press":
+                    if (string.IsNullOrWhiteSpace(action.Key) || !AllowedKeys.Contains(action.Key))
+                        throw new InvalidOperationException($"Keyboard shortcut '{action.Key}' is not allowed.");
+                    break;
+                case "wait":
+                    if (action.Milliseconds is null || action.Milliseconds < 0 || action.Milliseconds > 5000)
+                        throw new InvalidOperationException("Wait must be between 0 and 5000 ms.");
+                    break;
+                default:
+                    throw new InvalidOperationException($"Action '{action.Type}' is not supported.");
+            }
+        }
+    }
+
+    public static bool ContainsSensitiveIntent(string text) =>
+        SensitiveTerms.Any(term => text.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
+}
