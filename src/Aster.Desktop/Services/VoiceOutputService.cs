@@ -18,7 +18,7 @@ public sealed class VoiceOutputService : IDisposable
 
         try
         {
-            _synthesizer ??= new SpeechSynthesizer();
+            _synthesizer ??= CreateSynthesizer();
             _synthesizer.SpeakAsyncCancelAll();
             _synthesizer.SpeakAsync(text);
             StatusChanged?.Invoke(this, "Speaking response…");
@@ -30,12 +30,21 @@ public sealed class VoiceOutputService : IDisposable
         }
     }
 
+    private SpeechSynthesizer CreateSynthesizer()
+    {
+        var synthesizer = new SpeechSynthesizer();
+        synthesizer.SpeakCompleted += (_, args) =>
+            StatusChanged?.Invoke(this, args.Cancelled ? "Speech stopped" : "Speech completed");
+        return synthesizer;
+    }
+
     public void Stop()
     {
         try
         {
             _synthesizer?.SpeakAsyncCancelAll();
-            StatusChanged?.Invoke(this, "Speech stopped");
+            if (_synthesizer is not null)
+                StatusChanged?.Invoke(this, "Speech stopped");
         }
         catch (ObjectDisposedException) { }
     }
