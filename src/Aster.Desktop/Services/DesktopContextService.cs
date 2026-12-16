@@ -56,7 +56,7 @@ public sealed class DesktopContextService
                         count++;
                     }
 
-                    if (depth >= 5) continue;
+                    if (isSensitiveControl || depth >= 5) continue;
                     var child = walker.GetFirstChild(element);
                     while (child != null && queue.Count < MaxElements * 3)
                     {
