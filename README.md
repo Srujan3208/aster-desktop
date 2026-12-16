@@ -1,35 +1,42 @@
 # Aster Desktop — Windows computer-use assistant
 
-An independent Windows desktop assistant inspired by the interaction model described in OpenAI Skydive. It accepts typed or spoken instructions, captures a screen snapshot only when requested, asks a vision-capable model to propose a structured action plan, and requires explicit approval before computer control.
+Aster Desktop is an independent Windows desktop assistant built with original code and UI. It aims to make natural-language desktop assistance practical through voice/text input, screen understanding, visible action plans and user-supervised computer control.
 
-**This is not an official OpenAI product and is not affiliated with OpenAI.** It uses original code, project identity and UI assets.
+**This is not an official OpenAI product and is not affiliated with OpenAI.** It does not copy proprietary source, assets, branding or private APIs.
 
-## MVP capabilities
+## Current implementation
+
 - WPF desktop workspace for Windows 10 (1903+) and Windows 11.
-- Typed requests and optional Windows speech recognition.
-- Explicit, one-shot primary-screen capture.
+- Typed requests and Windows speech recognition input.
+- Local Windows text-to-speech output with cancellation.
+- Explicit, one-shot primary-screen capture and preview.
 - Configurable OpenAI-compatible vision endpoint.
 - Per-user DPAPI encryption for the API key.
-- Structured plan preview and confirmation before execution.
-- Restricted click, text paste, keyboard and wait actions.
-- Global emergency stop: `Ctrl + Alt + Pause`.
+- Structured action-plan preview and explicit approval before execution.
+- Restricted click, Unicode text injection, keyboard shortcuts and wait actions.
+- Stop button and global emergency stop: `Ctrl + Alt + Pause`.
+- Bounded local activity history that excludes prompts, screenshots, model responses, action text and credentials.
 
-## Limitations
-This first build is not feature parity with Skydive. It uses discrete screenshots rather than continuous low-latency video/audio streaming. It does not yet provide robust UI Automation element targeting, overlay annotations, task redirection mid-run, or a signed installer. The configured model must support image input and return the JSON contract in `docs/ARCHITECTURE.md`.
+## Known capability gaps
+
+The current implementation is an early Windows foundation, not feature parity with any other product. It does not yet provide continuous live audio/video streaming, low-latency streaming inference, robust UI Automation element targeting, screen overlay annotations/drawing, interruption-driven mid-task replanning, multi-monitor capture, a complete conversational model gateway, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These are tracked as required product work, not represented as completed features.
 
 ## Requirements
+
 - Windows 10 1903+ or Windows 11.
 - .NET Framework 4.8.1 Developer Pack / .NET SDK capable of building `net481` projects.
-- Optional vision-capable OpenAI-compatible API endpoint and your own API key.
-- Optional Windows speech recognition language pack.
+- A vision-capable OpenAI-compatible API endpoint and your own API key.
+- Optional Windows speech recognition language pack and installed speech voices.
 
 ## Run
+
 ```powershell
 dotnet restore
 dotnet run --project src/Aster.Desktop/Aster.Desktop.csproj
 ```
 
 ## Publish
+
 ```powershell
 ./scripts/publish.ps1 -Runtime win-x64
 ```
@@ -37,13 +44,19 @@ dotnet run --project src/Aster.Desktop/Aster.Desktop.csproj
 Output: `artifacts/publish/win-x64/`. This is a self-contained folder publish, not a signed MSIX installer.
 
 ## Privacy and safety
-- No background screen recording.
-- A screenshot is captured and sent to your configured model endpoint only after clicking **Capture & plan**.
+
+- No background screen recording; capture occurs only when requested.
+- A screenshot is sent to your configured model endpoint only after choosing **Capture & plan**.
 - Every plan requires explicit review and approval.
+- Local activity history stores event metadata only; it does not persist prompts, screenshots, model responses or action text.
 - Passwords, OTPs, payments, financial transfers, sending messages, destructive operations and security changes are intentionally excluded from automated execution.
 - Stop with the Stop button or `Ctrl + Alt + Pause`.
-- Do not capture screens containing private or sensitive data.
 - Provider-side data handling is subject to that provider's terms.
 
+## Project methodology
+
+See [the 11-stage execution tracker](docs/REPLICA_SKILL_EXECUTION.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [threat model](docs/THREAT_MODEL.md) and [testing guide](docs/TESTING.md).
+
 ## License
+
 MIT. See `LICENSE`.
