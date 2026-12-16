@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.ComponentModel;
 using Keys = System.Windows.Forms.Keys;
 using Aster.Desktop.Models;
 
@@ -31,7 +32,8 @@ public sealed class ComputerControlService
             switch (action.Type.ToLowerInvariant())
             {
                 case "click":
-                    SetCursorPos(action.X!.Value, action.Y!.Value);
+                    if (!SetCursorPos(action.X!.Value, action.Y!.Value))
+                        throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not position the pointer.");
                     expectedCursor = new POINT { X = action.X.Value, Y = action.Y.Value };
                     await Task.Delay(100, token);
                     mouse_event(LeftDown, 0, 0, 0, UIntPtr.Zero);
@@ -40,8 +42,16 @@ public sealed class ComputerControlService
                     break;
                 case "type":
                     System.Windows.Clipboard.SetText(action.Text ?? "");
-                    Press(Keys.ControlKey); Press(Keys.V);
-                    Release(Keys.V); Release(Keys.ControlKey);
+                    Press(Keys.ControlKey);
+                    try
+                    {
+                        Press(Keys.V);
+                    }
+                    finally
+                    {
+                        Release(Keys.V);
+                        Release(Keys.ControlKey);
+                    }
                     report("Pasted approved text.");
                     break;
                 case "press":
@@ -63,8 +73,20 @@ public sealed class ComputerControlService
     private static void PressShortcut(string value)
     {
         var keys = value.ToUpperInvariant().Split('+').Select(ParseKey).ToArray();
-        foreach (var key in keys) Press(key);
-        foreach (var key in keys.Reverse()) Release(key);
+        var pressed = new List<Keys>();
+        try
+        {
+            foreach (var key in keys)
+            {
+                Press(key);
+                pressed.Add(key);
+            }
+        }
+        finally
+        {
+            foreach (var key in pressed.AsEnumerable().Reverse())
+                Release(key);
+        }
     }
 
     private static Keys ParseKey(string value) => value switch
