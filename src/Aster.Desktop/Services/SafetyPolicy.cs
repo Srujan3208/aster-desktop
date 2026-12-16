@@ -27,7 +27,7 @@ public static class SafetyPolicy
         {
             if (action is null || string.IsNullOrWhiteSpace(action.Type))
                 throw new InvalidOperationException("The plan contains an empty action.");
-            switch (action.Type.ToLowerInvariant())
+            switch (action.Type!.ToLowerInvariant())
             {
                 case "click":
                     if (action.X is null || action.Y is null || action.X < 0 || action.Y < 0 ||
@@ -41,7 +41,7 @@ public static class SafetyPolicy
                         throw new InvalidOperationException("Sensitive or high-impact text must be entered manually.");
                     break;
                 case "press":
-                    if (string.IsNullOrWhiteSpace(action.Key) || !AllowedKeys.Contains(action.Key))
+                    if (string.IsNullOrWhiteSpace(action.Key) || !AllowedKeys.Contains(action.Key!))
                         throw new InvalidOperationException($"Keyboard shortcut '{action.Key}' is not allowed.");
                     break;
                 case "wait":
