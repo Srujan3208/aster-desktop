@@ -43,9 +43,9 @@ public sealed class DesktopContextService
                 {
                     var controlType = element.Current.ControlType;
                     var name = element.Current.Name ?? string.Empty;
-                    var isSensitiveControl = controlType == ControlType.Edit ||
-                                             controlType == ControlType.Document ||
-                                             controlType == ControlType.Password;
+                    var isSensitiveControl = element.Current.IsPassword ||
+                                             controlType == ControlType.Edit ||
+                                             controlType == ControlType.Document;
                     if (!isSensitiveControl && !string.IsNullOrWhiteSpace(name))
                     {
                         var safeName = name.Replace('\r', ' ').Replace('\n', ' ').Trim();
