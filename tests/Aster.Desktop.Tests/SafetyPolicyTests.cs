@@ -43,6 +43,20 @@ public sealed class SafetyPolicyTests
     }
 
     [Fact]
+    public void RejectsUnexpectedFieldsOnClickAction()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "click", X = 10, Y = 20, Text = "unexpected" }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsOversizedPlanMessage()
+    {
+        var plan = new AutomationPlan { Message = new string('x', 1201), Actions = [] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
     public void RejectsUnapprovedShortcut()
     {
         var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "press", Key = "WIN+R" }] };
