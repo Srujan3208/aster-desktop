@@ -62,3 +62,14 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Remaining Stage 4 gaps include continuous Windows Graphics Capture video, full-duplex streaming voice, visual overlay annotations, task redirection, UIA-based targeted invocation, robust manual-input arbitration, diagnostics, installer/update, and real desktop E2E testing.
 
 - Follow-up review replaced a non-portable password control-type assumption with the UI Automation `IsPassword` property; commit `64a2f1e`. Windows Actions runs 59–63 are still in progress for the initial integration commits; the newest correction also needs a completed run before the feature can be considered build-verified.
+
+
+## Stage 4 CI verification update — 2026-12-17
+
+- Re-read the current application entry point, desktop-context service, computer-control service, project file, and the Stage 4 tracker before continuing implementation.
+- Queried the latest GitHub Actions history. Run 66 (`d0683287284b7d231d629514e1b7a65a559ce8c4`) completed with conclusion `success` on `windows-latest`. This run compiled the current default-branch tree, including the foreground UI Automation context implementation and the `IsPassword` correction. This supersedes the earlier note that the UI Automation integration was awaiting its first successful build. Run 59 for the initial UIA commit did fail at the application build step; it is not treated as passing evidence. Run 66 is the current successful build evidence.
+- Run 66 is a Windows build workflow result, not a real interactive desktop acceptance test. It does not establish live video, streaming voice, overlay rendering, user-input arbitration, installer operation, or end-to-end task completion.
+- Current implementation inspection confirms that the foreground outline uses Control View traversal with a maximum of 60 named elements and depth 5, skips password/edit/document subtrees, and does not read ValuePattern or TextPattern contents. It is still a one-time, read-only context snapshot.
+- Current execution remains sequential and plan-based: capture once, request a JSON plan, validate it, obtain explicit approval, then execute. Voice recognition is a separate Windows speech-recognition session; voice output uses local System.Speech. This is not full-duplex streaming and does not support conversational mid-task redirection yet.
+- Current computer control yields on observed cursor movement and supports cancellation, but keyboard-only manual intervention is not comprehensively detected. Do not describe input arbitration as complete.
+- Stage 4 remains in progress. The next implementation gates are continuous permissioned capture/stream transport, full-duplex voice transport and turn-taking, user-visible overlay annotations, safe live redirection/state management, robust keyboard/mouse arbitration, diagnostics, packaging/updating, and real Windows desktop E2E verification.
