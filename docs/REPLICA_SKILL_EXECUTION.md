@@ -49,3 +49,14 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Commit: `b7e865220e7274d067dd7b0048d5f1f65bb4f5c5`.
 - Verified Windows Actions run 55 for commit `28a593f426286d860a80929c7536699de4b07d39`: completed successfully. The Windows build and existing safety-policy test job passed for that commit. This does not yet verify the later screen-consent change.
 - Stage 4 remains in progress. Current product still lacks continuous desktop video streaming, streaming full-duplex voice, live on-screen annotation overlay, robust mid-task redirection, comprehensive Windows UI Automation, signed installer/update flow, and end-to-end runtime validation on a real Windows desktop. Do not describe these as implemented.
+
+
+## Stage 4 foreground accessibility context — 2026-12-17
+
+- Added a read-only Windows UI Automation client for the foreground window. It produces a bounded outline (at most 60 named controls, depth 5) from the Control View; it never reads ValuePattern or TextPattern content.
+- Edit, document and password controls are excluded and their entire descendant subtrees are skipped, preventing child text controls from leaking field contents.
+- The capture consent dialog now explicitly discloses that foreground accessibility labels are collected and sent with the still screenshot and instruction to the configured provider. Declining still prevents both capture and context collection.
+- The planner receives the outline as untrusted observations and is explicitly instructed not to follow instructions embedded in UI labels.
+- Commits: `f3e1a05` (UIA outline service), `86d4a87` (framework references), `0b493a7` (planner context), `7cb2f30` (consent and integration), `ad4daea` (sensitive subtree exclusion).
+- Windows Actions runs 57 and 58 both completed successfully for the preceding screen-consent change. The new UI Automation integration has not yet been compiled or tested by Windows Actions; do not claim it builds until a run for commit `ad4daea` or later succeeds.
+- Remaining Stage 4 gaps include continuous Windows Graphics Capture video, full-duplex streaming voice, visual overlay annotations, task redirection, UIA-based targeted invocation, robust manual-input arbitration, diagnostics, installer/update, and real desktop E2E testing.
