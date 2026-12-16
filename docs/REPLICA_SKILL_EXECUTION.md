@@ -33,3 +33,11 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Preserve existing user data and functionality; no destructive resets.
 - Use public information and official, user-authorized interfaces only. Do not copy proprietary source, assets, branding, or private APIs.
 - If a platform or permission blocks a stage, document the blocker and complete independent safe work.
+
+
+## Stage 4 CI correction — 2026-12-17
+
+- Inspected Windows Actions runs 53 and 54. Both failed during the WPF application build; run 54's exact compiler output showed `SessionHistoryService.cs` could not resolve `Path`, `Directory`, `File`, or `IOException` because `System.IO` was not imported. Restore succeeded; build failed before test execution.
+- Added an explicit `using System.IO;` import in commit `28a593f426286d860a80929c7536699de4b07d39`. This is a targeted compile correction based on the Windows runner's compiler diagnostics.
+- The fix has been committed but its follow-up Windows Actions result has not yet been observed. Stage 4 remains in progress; do not infer test success from the commit.
+- Public capability reference refreshed: OpenAI's announcement dated 2026-12-14 describes live desktop video, streaming voice, text/voice switching, real-time control, annotations, and interruption. This is used only as a public capability benchmark; Aster remains a clean-room independent implementation. Source: https://openai.com/index/meet-skydive/.
