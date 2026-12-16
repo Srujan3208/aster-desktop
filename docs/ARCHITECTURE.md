@@ -19,7 +19,7 @@
 - **Target framework:** .NET Framework 4.8.1 (net481) to support Windows 10 and Windows 11 desktops.
 - **Model transport:** HTTPS request to a user-configured OpenAI-compatible Chat Completions endpoint; the provider must accept image input and JSON-mode responses.
 - **Local persistence:** %LOCALAPPDATA%/AsterDesktop/settings.json; API key ciphertext uses Windows DPAPI with CurrentUser scope.
-- **Speech:** optional Windows System.Speech recognition, running locally.
+- **Speech:** Windows System.Speech recognition and synthesis, running locally; input is user-started and spoken output is user-triggered.
 - **Screen capture:** primary display, explicit one-shot capture through Windows desktop APIs.
 - **Computer input:** restricted Win32 mouse and keyboard calls after explicit approval.
 - **CI:** GitHub Actions Windows runner builds the WPF project and runs the safety-policy test project.
@@ -57,7 +57,8 @@ flowchart LR
 | SafetyPolicy | Enforce action types, counts, bounds, key allowlist, text limits and basic sensitive-intent checks | Trust model-provided safety claims |
 | ComputerControlService | Execute only approved, validated actions; check cancellation and report progress | Accept raw model output or execute arbitrary code |
 | SettingsService | Load/save endpoint and model; protect API key with DPAPI CurrentUser | Send credentials to a hosted Aster service |
-| VoiceInputService | Convert optional local speech to text | Start screen capture or execute a task by itself |
+| VoiceInputService | Convert user-started local speech to text | Start screen capture or execute a task by itself |
+| VoiceOutputService | Speak the latest assistant response locally on user request | Send speech audio to a model provider or speak without user action |
 
 ## 5. Primary workflow and state transitions
 
@@ -132,7 +133,7 @@ Provider-side processing and retention are governed by the configured provider's
 - **Least capability:** the action contract exposes only click, paste text, a narrow key allowlist and bounded wait.
 - **Human approval:** every plan requires an explicit confirmation dialog.
 - **Cancellation:** Stop button and global Ctrl+Alt+Pause hotkey cancel the active run.
-- **No ambient capture:** no background screen or microphone recording is implemented.
+- **No ambient capture:** no background screen or microphone recording is implemented. Speech recognition starts only after the user activates Voice; speech synthesis starts only after the user activates Speak response.
 - **No arbitrary execution:** no shell, scripting, file deletion, process launch, or browser DOM command is exposed.
 - **Prompt injection:** visible page content is untrusted. Model instructions are not a security boundary; the local allowlist and user approval are the actual enforcement layers.
 - **Sensitive workflows:** passwords, OTPs, payment actions, sending messages, destructive operations and security changes are intentionally excluded by the current prompt/policy checks. These checks are heuristic and must not be represented as comprehensive detection.
