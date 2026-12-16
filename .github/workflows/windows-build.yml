@@ -1,0 +1,19 @@
+name: Windows build
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore src/Aster.Desktop/Aster.Desktop.csproj
+      - run: dotnet build src/Aster.Desktop/Aster.Desktop.csproj --configuration Release --no-restore
+      - name: Test safety policy
+        run: dotnet test tests/Aster.Desktop.Tests/Aster.Desktop.Tests.csproj --configuration Release
