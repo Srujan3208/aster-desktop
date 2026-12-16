@@ -2,7 +2,21 @@ using System.Text.Json;
 
 namespace Aster.Desktop.Services;
 
-public sealed record ActivityEntry(DateTimeOffset Timestamp, string Event, string Detail);
+public sealed class ActivityEntry
+{
+    public DateTimeOffset Timestamp { get; set; }
+    public string Event { get; set; } = string.Empty;
+    public string Detail { get; set; } = string.Empty;
+
+    public ActivityEntry() { }
+
+    public ActivityEntry(DateTimeOffset timestamp, string eventName, string detail)
+    {
+        Timestamp = timestamp;
+        Event = eventName;
+        Detail = detail;
+    }
+}
 
 /// <summary>
 /// Stores a bounded local activity log. It deliberately excludes prompts, screenshots,
@@ -24,12 +38,13 @@ public sealed class SessionHistoryService
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
                 var entries = ReadUnsafe();
-                entries.Add(new ActivityEntry(DateTimeOffset.Now, Clean(eventName, 48), Clean(detail, 180)));
+                entries.Add(new ActivityEntry(DateTimeOffset.Now, Clean(eventName, 48), Clean(detail ?? string.Empty, 180)));
                 if (entries.Count > 200) entries = entries.Skip(entries.Count - 200).ToList();
                 var temporary = _path + ".tmp";
                 File.WriteAllText(temporary, JsonSerializer.Serialize(entries,
                     new JsonSerializerOptions { WriteIndented = true }));
-                File.Move(temporary, _path, true);
+                if (File.Exists(_path)) File.Replace(temporary, _path, null);
+                else File.Move(temporary, _path);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
@@ -41,7 +56,11 @@ public sealed class SessionHistoryService
     {
         lock (_gate)
         {
-            try { return ReadUnsafe().TakeLast(Math.Clamp(count, 1, 200)).Reverse().ToArray(); }
+            try
+            {
+                var safeCount = Math.Max(1, Math.Min(count, 200));
+                return ReadUnsafe().Skip(Math.Max(0, ReadUnsafe().Count - safeCount)).Reverse().ToArray();
+            }
             catch (IOException) { return Array.Empty<ActivityEntry>(); }
             catch (UnauthorizedAccessException) { return Array.Empty<ActivityEntry>(); }
             catch (JsonException) { return Array.Empty<ActivityEntry>(); }
@@ -57,6 +76,6 @@ public sealed class SessionHistoryService
     private static string Clean(string value, int maxLength)
     {
         var safe = new string(value.Where(c => !char.IsControl(c)).ToArray()).Trim();
-        return safe.Length <= maxLength ? safe : safe[..maxLength];
+        return safe.Length <= maxLength ? safe : safe.Substring(0, maxLength);
     }
 }
