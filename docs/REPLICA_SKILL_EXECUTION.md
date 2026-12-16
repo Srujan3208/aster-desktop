@@ -60,3 +60,5 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Commits: `f3e1a05` (UIA outline service), `86d4a87` (framework references), `0b493a7` (planner context), `7cb2f30` (consent and integration), `ad4daea` (sensitive subtree exclusion).
 - Windows Actions runs 57 and 58 both completed successfully for the preceding screen-consent change. The new UI Automation integration has not yet been compiled or tested by Windows Actions; do not claim it builds until a run for commit `ad4daea` or later succeeds.
 - Remaining Stage 4 gaps include continuous Windows Graphics Capture video, full-duplex streaming voice, visual overlay annotations, task redirection, UIA-based targeted invocation, robust manual-input arbitration, diagnostics, installer/update, and real desktop E2E testing.
+
+- Follow-up review replaced a non-portable password control-type assumption with the UI Automation `IsPassword` property; commit `64a2f1e`. Windows Actions runs 59–63 are still in progress for the initial integration commits; the newest correction also needs a completed run before the feature can be considered build-verified.
