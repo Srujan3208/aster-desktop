@@ -90,11 +90,21 @@ public partial class MainWindow : Window
             return;
         }
 
+        var consent = MessageBox.Show(this,
+            "Aster will capture one still image of your primary display and send it with your instruction to the model provider configured in Settings. The provider's own data-retention policy applies. No continuous screen recording is used by this workflow. Continue?",
+            "Screen sharing consent", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (consent != MessageBoxResult.Yes)
+        {
+            _history.Record("Capture declined", "The user did not consent to send a screen image to the configured provider");
+            SetStatus("Screen capture cancelled");
+            return;
+        }
+
         try
         {
             SetBusy(true, "Capturing screen…");
             AddMessage("You", instruction);
-            _history.Record("Request", "A desktop task was submitted");
+            _history.Record("Request", "A desktop task was submitted after screen-sharing consent");
             var screenshot = await _capture.CapturePrimaryScreenAsync();
             ShowPreview(screenshot);
             CaptureMeta.Text = DateTime.Now.ToString("t") + " • one-time capture";
