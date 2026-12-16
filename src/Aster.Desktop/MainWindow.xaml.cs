@@ -1,4 +1,8 @@
 using System.Runtime.InteropServices;
+using System.IO;
+using MessageBox = System.Windows.MessageBox;
+using Color = System.Windows.Media.Color;
+using Brushes = System.Windows.Media.Brushes;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
