@@ -7,7 +7,7 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 1 | replica-recon | Complete (baseline) | docs/RECONNAISSANCE.md; public-source-only scope |
 | 2 | replica-architect | Complete (design baseline) | docs/ARCHITECTURE.md, docs/ARCHITECTURE_DECISIONS.md, docs/THREAT_MODEL.md |
 | 3 | replica-design | Complete (specification) | docs/DESIGN.md, docs/INTERACTION_SPEC.md, docs/ACCESSIBILITY.md |
-| 4 | replica-build | In progress | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history; latest Windows CI run for history integration pending |
+| 4 | replica-build | In progress | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history; latest Windows CI run for compatibility fix pending |
 | 5 | replica-backend | Pending | local-first model gateway and secure configuration |
 | 6 | replica-test | Pending | automated tests plus Windows manual verification |
 | 7 | replica-diff | Pending | evidence-based capability gap analysis |
@@ -21,7 +21,7 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Added `SessionHistoryService`: bounded to 200 records, stored under the current user's LocalAppData, written through a temporary file, and excludes prompts, screenshots, model output, action text and credentials.
 - Connected lifecycle, request, planning, approval/decline, execution, cancellation, completion and failure events to the local history. The Activity History command now displays recent local metadata rather than claiming history is unavailable.
 - Updated README to distinguish implemented behavior from required gaps.
-- Recent Windows Actions run for the voice-output baseline passed (run 43). The run triggered by the new history service (run 44, commit `a70cf8a`) was still in progress at the time of this update. The subsequent MainWindow integration and README commits will trigger additional runs. No claim is made that those commits have passed CI.
+- Recent Windows Actions run for the voice-output baseline passed (run 43). Windows Actions run 44 (commit `a70cf8a`) failed because the first history DTO used a C# record, which requires `IsExternalInit` on .NET Framework 4.8.1. Replaced that DTO with a conventional class and removed newer file/LINQ APIs that are not guaranteed by the target framework. Compatibility fix committed as `01ae1d4`; run 48 is building that correction. Runs 45–47 cover the intervening integration and documentation commits. No claim is made that the corrected commit has passed CI until run 48 completes.
 - Still required in this stage: finish reliable build/runtime gates, improve core workspace behavior and complete the packaging foundation. Do not mark Stage 4 complete until evidence supports it.
 
 ## Execution rules
