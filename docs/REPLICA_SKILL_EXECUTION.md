@@ -41,3 +41,11 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Added an explicit `using System.IO;` import in commit `28a593f426286d860a80929c7536699de4b07d39`. This is a targeted compile correction based on the Windows runner's compiler diagnostics.
 - The fix has been committed but its follow-up Windows Actions result has not yet been observed. Stage 4 remains in progress; do not infer test success from the commit.
 - Public capability reference refreshed: OpenAI's announcement dated 2026-12-14 describes live desktop video, streaming voice, text/voice switching, real-time control, annotations, and interruption. This is used only as a public capability benchmark; Aster remains a clean-room independent implementation. Source: https://openai.com/index/meet-skydive/.
+
+
+## Stage 4 privacy gate — 2026-12-17
+
+- Added a user-facing consent prompt before primary-screen capture and transmission to the configured model provider. Declining exits before capture or network transmission and records only a metadata event. The prompt explicitly distinguishes this one-time still capture from continuous recording and notes that provider retention policies apply.
+- Commit: `b7e865220e7274d067dd7b0048d5f1f65bb4f5c5`.
+- Verified Windows Actions run 55 for commit `28a593f426286d860a80929c7536699de4b07d39`: completed successfully. The Windows build and existing safety-policy test job passed for that commit. This does not yet verify the later screen-consent change.
+- Stage 4 remains in progress. Current product still lacks continuous desktop video streaming, streaming full-duplex voice, live on-screen annotation overlay, robust mid-task redirection, comprehensive Windows UI Automation, signed installer/update flow, and end-to-end runtime validation on a real Windows desktop. Do not describe these as implemented.
