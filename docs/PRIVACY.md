@@ -4,7 +4,7 @@
 
 ## Data processed
 - **Task instruction:** text entered by the user or transcript from optional, user-started Windows speech recognition.
-- **Screen image:** the initial still screenshot after the user chooses Capture & plan and accepts consent; if autonomous execution is approved, additional still screenshots are captured at verification checkpoints (up to 12 cycles or 15 minutes). No continuous video stream is implemented.
+- **Screen image:** the initial still screenshot after the user chooses Capture & plan and accepts consent; if autonomous execution is approved, additional still screenshots are captured at verification checkpoints (up to 12 cycles or 15 minutes). Aster temporarily hides its own workspace while capturing the underlying desktop, then restores it. No continuous video stream is implemented.
 - **Accessibility context:** bounded names and ephemeral element IDs for visible, enabled, non-sensitive foreground controls that expose InvokePattern. Password, edit and document subtrees are excluded; the collector does not read ValuePattern/TextPattern content. IDs exist only for the current observation and are not persisted.
 - **Model response:** structured action-plan data returned by the configured endpoint.
 - **Execution:** the initial action batch is shown for review and the user explicitly approves the task. Subsequent batches are generated from fresh still observations and locally revalidated before execution under the same task-level approval.
@@ -29,7 +29,7 @@ Speech recognition is optional and user-started with Windows speech APIs. While 
 - Decline screen consent to prevent capture/provider transmission for that request.
 - Review the initial action batch and approve the complete bounded autonomous task before it begins. Follow-up batches are automatically executed only after local policy validation.
 - Stop execution with the Stop control, Ctrl+Alt+Pause, or a spoken stop command while Voice is active. A new spoken instruction redirects the task; physical keyboard/mouse input yields control to the user.
-- Aster revalidates every action immediately before dispatch. UI Automation invocation is limited to current, visible, enabled, non-sensitive controls in the foreground window that expose InvokePattern; stale or changed-window references fail closed. Each action batch has a five-minute maximum. The whole autonomous task is limited to 12 batches or 15 minutes.
+- Aster revalidates every action immediately before dispatch. It activates the observed target window before input so actions are not sent to Aster's own workspace. UI Automation invocation is limited to current, visible, enabled, non-sensitive controls that expose InvokePattern; stale or changed-window references fail closed. Screenshot coordinates are mapped to physical display coordinates, and a display-size change invalidates the mapping. Each action batch has a five-minute maximum. The whole autonomous task is limited to 12 batches or 15 minutes.
 - Sensitive-intent filtering is heuristic defense-in-depth, not a guarantee that all sensitive or consequential actions can be recognized. Do not use the preview for credentials, payments, destructive actions or message submission.
 - Physical keyboard/mouse input is monitored during approved execution to support takeover; low-level hooks may not cover secure desktops or every elevated session.
 - Do not use the preview for passwords, OTPs, payments, financial transfers, sending messages, destructive operations or security changes. Do not submit secrets or sensitive information.
