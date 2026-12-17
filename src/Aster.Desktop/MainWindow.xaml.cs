@@ -156,7 +156,7 @@ public partial class MainWindow : Window
             _stopped = false;
             _cts = new CancellationTokenSource();
             using var inputMonitor = new UserInputMonitor();
-            inputMonitor.UserInputDetected += (_, reason) =>
+            inputMonitor.UserInputDetected += reason =>
             {
                 _history.Record("Manual takeover", "Physical user input interrupted desktop automation");
                 StopRun();
