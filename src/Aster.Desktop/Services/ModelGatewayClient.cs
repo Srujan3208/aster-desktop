@@ -25,6 +25,7 @@ public sealed class ModelGatewayClient : IDisposable
     public async Task<string> CompleteAsync(string baseUrl, string apiKey, string payload,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("Configure an API key in Settings.");
         if (!Uri.TryCreate(baseUrl?.Trim(), UriKind.Absolute, out var endpoint) ||
