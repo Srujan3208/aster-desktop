@@ -35,7 +35,7 @@ Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 Name: "{group}\Aster Desktop"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\Aster Desktop"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch Aster Desktop"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "Launch Aster Desktop"; Flags: postinstall nowait; Check: ShouldLaunchAster
 [Code]
 function ShouldLaunchAster(): Boolean;
 begin
