@@ -19,7 +19,8 @@ public partial class SettingsWindow : Window
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         if (!Uri.TryCreate(BaseUrlBox.Text.Trim(), UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttps && uri.Host != "localhost"))
+            (uri.Scheme != Uri.UriSchemeHttps && !(uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)) ||
+            !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
         {
             MessageBox.Show(this, "Enter a valid HTTPS endpoint (localhost is allowed for development).",
                 "Invalid endpoint", MessageBoxButton.OK, MessageBoxImage.Warning);
