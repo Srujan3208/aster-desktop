@@ -32,7 +32,7 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 | Session/activity history | Partial | Local bounded metadata-only history; no replayable task timeline, per-action trace, export or retention UI. |
 | Privacy/security | Implemented baseline / partial assurance | Explicit disclosure for initial and checkpoint stills, DPAPI CurrentUser, HTTPS/loopback restriction, metadata-only history, bounded UIA labels, capture downsampling/size limit and per-action validation. Sensitive-intent detection is heuristic, not a comprehensive security boundary. |
 | Diagnostics/reliability | Partial | User-visible errors and basic status; no structured diagnostic bundle, health check, redacted support export or systematic recovery workflow. |
-| Packaging and updates | Partial | Publish script copies build output; no signed MSIX, code-signing pipeline, automatic updates, repair/uninstall UX or verified clean-machine install. |
+| Packaging and updates | Partial / OTA implemented | Versioned GitHub prereleases are created by CI; installed copies check at startup and every six hours while idle, download the installer over HTTPS, verify SHA-256, and launch an in-place elevated Inno Setup update. Still unsigned; no independent publisher signature, delta updates, automatic rollback, repair UX or verified clean-machine/physical acceptance. |
 | Automated tests | Implemented baseline | Windows CI Release build and 26/26 tests passed in run #100. |
 | Interactive Windows acceptance | External gate | 20 manual cases are documented but have not been executed on a physical interactive Windows desktop. |
 
@@ -86,8 +86,8 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 
 ### P2 — Required for production distribution
 
-9. **Signed installer and update lifecycle**
-   - Create a signed MSIX or similarly verifiable installer, code-signing and provenance workflow, update channel, rollback strategy and uninstall/repair path.
+9. **Installer trust and recovery**
+   - The versioned GitHub Release update channel, in-app download, SHA-256 verification and in-place installer handoff are implemented. Remaining work is Authenticode signing, rollback/recovery, repair UX and physical clean-machine acceptance.
    - Acceptance: clean-machine install, upgrade, rollback and uninstall tests pass on supported Windows versions.
 
 10. **Accessibility and localization**
