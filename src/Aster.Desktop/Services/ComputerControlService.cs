@@ -257,7 +257,7 @@ public sealed class ComputerControlService
                 Data = new InputUnion { Mouse = new MOUSEINPUT { Flags = LeftDown } }
             }
         };
-        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != inputs.Length)
+        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != (uint)inputs.Length)
         {
             // If Windows accepted the button-down but rejected the rest, release defensively.
             try { SendMouseButton(LeftUp); } catch { }
