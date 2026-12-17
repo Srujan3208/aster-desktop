@@ -96,14 +96,21 @@ public sealed class UpdateService
 
         var checksumText = await Client.GetStringAsync(checksumUrl!).ConfigureAwait(false);
         var expectedHash = ParseSha256(checksumText);
-        var installerBytes = await Client.GetByteArrayAsync(installerUrl!).ConfigureAwait(false);
+        using var installerResponse = await Client.GetAsync(installerUrl!, HttpCompletionOption.ResponseContentRead, cancellationToken)
+            .ConfigureAwait(false);
+        installerResponse.EnsureSuccessStatusCode();
+        if (installerResponse.Content.Headers.ContentLength is long contentLength &&
+            (contentLength <= 0 || contentLength > MaximumInstallerBytes))
+            throw new InvalidDataException("The update installer has an invalid file size.");
+        var installerBytes = await installerResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (installerBytes.LongLength == 0 || installerBytes.LongLength > MaximumInstallerBytes)
             throw new InvalidDataException("The update installer has an invalid file size.");
 
-        var actualHash = Convert.ToHexString(SHA256.HashData(installerBytes)).ToLowerInvariant();
-        if (!CryptographicOperations.FixedTimeEquals(
-                Convert.FromHexString(expectedHash), Convert.FromHexString(actualHash)))
+        string actualHash;
+        using (var sha256 = SHA256.Create())
+            actualHash = BitConverter.ToString(sha256.ComputeHash(installerBytes)).Replace("-", string.Empty).ToLowerInvariant();
+        if (!FixedTimeEquals(expectedHash, actualHash))
             throw new CryptographicException("The downloaded update failed SHA-256 integrity verification.");
 
         var updateDirectory = Path.Combine(
@@ -114,7 +121,8 @@ public sealed class UpdateService
         var temporaryPath = installerPath + ".download";
         try
         {
-            await File.WriteAllBytesAsync(temporaryPath, installerBytes, cancellationToken).ConfigureAwait(false);
+            using (var output = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                await output.WriteAsync(installerBytes, 0, installerBytes.Length, cancellationToken).ConfigureAwait(false);
             if (File.Exists(installerPath)) File.Delete(installerPath);
             File.Move(temporaryPath, installerPath);
         }
@@ -138,7 +146,9 @@ public sealed class UpdateService
         var normalized = tagName.Trim();
         if (normalized.StartsWith("v", StringComparison.OrdinalIgnoreCase))
             normalized = normalized.Substring(1);
-        return Version.TryParse(normalized, out version!);
+        if (!Version.TryParse(normalized, out var parsed) || parsed is null) return false;
+        version = parsed;
+        return true;
     }
 
     public static bool IsNewerVersion(string? current, string? candidate)
@@ -146,6 +156,15 @@ public sealed class UpdateService
         return Version.TryParse(current, out var currentVersion) &&
                TryParseReleaseVersion(candidate, out var candidateVersion) &&
                candidateVersion > currentVersion;
+    }
+
+    private static bool FixedTimeEquals(string left, string right)
+    {
+        if (left.Length != right.Length) return false;
+        var difference = 0;
+        for (var index = 0; index < left.Length; index++)
+            difference |= left[index] ^ right[index];
+        return difference == 0;
     }
 
     public static string ParseSha256(string checksumText)
