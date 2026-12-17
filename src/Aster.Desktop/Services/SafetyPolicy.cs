@@ -43,7 +43,7 @@ public static class SafetyPolicy
                         throw new InvalidOperationException("Type actions may contain only text.");
                     if (string.IsNullOrWhiteSpace(action.Text) || action.Text.Length > 1000)
                         throw new InvalidOperationException("Text must contain 1–1000 characters.");
-                    if (ContainsSensitiveIntent(action.Text))
+                    if (ContainsSensitiveIntent(action.Text!))
                         throw new InvalidOperationException("Sensitive or high-impact text must be entered manually.");
                     break;
                 case "press":
