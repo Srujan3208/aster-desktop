@@ -57,7 +57,7 @@ Output: `artifacts/publish/win-x64/`. This is a self-contained folder publish, n
 
 ## Project methodology
 
-See [the 11-stage execution tracker](docs/REPLICA_SKILL_EXECUTION.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [threat model](docs/THREAT_MODEL.md) and [testing guide](docs/TESTING.md).
+See [the 11-stage execution tracker](docs/REPLICA_SKILL_EXECUTION.md), [capability gap analysis](docs/CAPABILITY_GAP_ANALYSIS.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [threat model](docs/THREAT_MODEL.md), [automated testing](docs/TESTING.md) and [Windows manual test plan](docs/WINDOWS_MANUAL_TEST_PLAN.md).
 
 ## License
 
