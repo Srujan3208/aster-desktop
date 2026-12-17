@@ -69,12 +69,14 @@ public sealed class ComputerControlService
     }
 
     public async Task ExecuteAsync(AutomationPlan plan, Func<bool> stopped,
-        Action<string> report, CancellationToken token, DesktopContextService? desktopContext = null)
+        Action<string> report, CancellationToken token, DesktopContextService? desktopContext = null,
+        ScreenCaptureService? captureService = null)
     {
         if (plan is null) throw new InvalidOperationException("An approved plan is required.");
         var bounds = Screen.PrimaryScreen?.Bounds
             ?? throw new InvalidOperationException("The primary display is unavailable.");
-        SafetyPolicy.Validate(plan, bounds.Width, bounds.Height);
+        var captureSize = captureService?.GetLastCaptureSize() ?? (bounds.Width, bounds.Height);
+        SafetyPolicy.Validate(plan, captureSize.Item1, captureSize.Item2);
 
         var taskClock = Stopwatch.StartNew();
         GetCursorPos(out var expectedCursor);
@@ -88,14 +90,18 @@ public sealed class ComputerControlService
             // Revalidate immediately before dispatch in case the plan or display changed.
             bounds = Screen.PrimaryScreen?.Bounds
                 ?? throw new InvalidOperationException("The primary display is unavailable.");
-            SafetyPolicy.ValidateAction(action, bounds.Width, bounds.Height);
+            captureSize = captureService?.GetLastCaptureSize() ?? (bounds.Width, bounds.Height);
+            SafetyPolicy.ValidateAction(action, captureSize.Item1, captureSize.Item2);
 
             switch (action.Type.ToLowerInvariant())
             {
                 case "click":
-                    if (!SetCursorPos(action.X!.Value, action.Y!.Value))
+                    var target = captureService != null
+                        ? captureService.MapCapturePointToScreen(action.X!.Value, action.Y!.Value, bounds.Width, bounds.Height)
+                        : (X: action.X!.Value, Y: action.Y!.Value);
+                    if (!SetCursorPos(target.X, target.Y))
                         throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not position the pointer.");
-                    expectedCursor = new POINT { X = action.X.Value, Y = action.Y.Value };
+                    expectedCursor = new POINT { X = target.X, Y = target.Y };
                     await Task.Delay(50, token);
                     token.ThrowIfCancellationRequested();
                     SendMouseButton(LeftDown);
@@ -108,7 +114,7 @@ public sealed class ComputerControlService
                         // Always release the mouse button, even when cancellation arrives mid-click.
                         SendMouseButton(LeftUp);
                     }
-                    report($"Clicked at {action.X}, {action.Y}.");
+                    report($"Clicked at {target.X}, {target.Y}.");
                     break;
 
                 case "type":
