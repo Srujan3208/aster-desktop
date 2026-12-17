@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using Microsoft.Win32;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -35,13 +36,24 @@ public sealed class UpdateService
         {
             try
             {
-                var installRoot = Path.GetFullPath(Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                    "Aster Desktop")).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
                 var applicationPath = Path.GetFullPath(Assembly.GetEntryAssembly()?.Location ?? string.Empty);
-                return applicationPath.StartsWith(installRoot, StringComparison.OrdinalIgnoreCase);
+                const string uninstallSubKey = @"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{A4D1B0B8-8A0E-4E56-9A62-6D98E4A1F2C7}_is1";
+                foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+                {
+                    using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                    using (var uninstall = machine.OpenSubKey(uninstallSubKey))
+                    {
+                        var installLocation = uninstall?.GetValue("InstallLocation") as string;
+                        if (string.IsNullOrWhiteSpace(installLocation)) continue;
+                        var installRoot = Path.GetFullPath(installLocation).TrimEnd(Path.DirectorySeparatorChar)
+                                          + Path.DirectorySeparatorChar;
+                        if (applicationPath.StartsWith(installRoot, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                }
             }
-            catch { return false; }
+            catch { }
+            return false;
         }
     }
 
