@@ -12,8 +12,8 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 6 | replica-test | Complete (automated CI verified; interactive acceptance deferred) | Windows Actions run #100 passed Release build and 26/26 tests; comprehensive manual protocol in docs/WINDOWS_MANUAL_TEST_PLAN.md. Physical Windows execution remains an explicit release gate because this environment cannot operate the user's interactive desktop. |
 | 7 | replica-diff | Complete (analysis and prioritization) | docs/CAPABILITY_GAP_ANALYSIS.md; current source inspected, capability matrix and engineering findings documented, P0/P1/P2 priorities and acceptance criteria defined; Windows Actions runs #106–#108 passed. Physical manual tests remain an external release gate. |
 | 8 | replica-entrepreneur | Complete (strategy baseline; Windows CI verified) | docs/GO_TO_MARKET.md; Windows Actions runs #109–#112 passed, including the final default-branch documentation commit |
-| 9 | replica-brand | Pending | original identity and product language |
-| 10 | replica-launch | Pending | release checklist, privacy, support, and communications |
+| 9 | replica-brand | Complete (brand foundation) | docs/BRAND.md; original four-point vector mark in assets/aster-mark.svg; product voice, palette, usage rules and non-affiliation guidance |
+| 10 | replica-launch | Complete (readiness plan; release NO-GO) | docs/LAUNCH.md and docs/PRIVACY.md; explicit release gates, support/incident process, data-flow disclosure and rollout checklist; stable release remains blocked by listed gates |
 | 11 | replica-deploy | Pending | verified Windows build and distributable release artifact |
 
 ## Stage 4 implementation notes
@@ -191,3 +191,18 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Stage 8 documentation CI runs #109, #110, #111 and #112 all completed successfully. The latest run #112 (commit `0130b342e60365dc20258332b87d040bafb9f5c6`) passed the Windows job steps: checkout, .NET setup, restore, Release build and test step. Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49957793657.
 - **Remaining external acceptance work:** WIN-001 through WIN-015 in `docs/WINDOWS_MANUAL_TEST_PLAN.md` are still Pending and require an actual interactive Windows desktop, audio devices and a test provider. This is not a missing documentation or CI task and cannot honestly be completed by hosted CI or this repository-only session.
 - Stage 4's build foundation, Stage 5's local gateway, Stage 6's automated test gate, Stage 7's analysis and Stage 8's strategy are complete within their stated scopes. This does not claim live video, full-duplex voice, visual overlays, mid-task redirection, installer signing/updating, physical-device acceptance or proprietary feature parity.
+
+
+## Stage 9 exit — original Aster brand
+
+- Established the Aster Desktop brand system in `docs/BRAND.md`: product promise, positioning, voice, tagline, visual tokens aligned with the existing WPF theme, typography, logo usage, UI language and prohibited capability claims.
+- Added an original four-point Aster vector mark at `assets/aster-mark.svg`. It uses the existing graphite/lime palette and does not reuse third-party marks or protected product assets.
+- Preserved the independent-project and non-affiliation statement. Trademark clearance, packaged-app icon review and physical contrast/scaling verification remain explicit release/commercial gates.
+- Stage 9 is complete as a brand foundation; this does not assert trademark registration or public launch approval.
+
+## Stage 10 exit — launch readiness
+
+- Expanded `docs/LAUNCH.md` into an evidence-based launch and release operations plan: go/no-go gates, packaging/provenance, rollout channels, support, security incident response, release notes and launch-day checklist.
+- Added `docs/PRIVACY.md` describing current screenshot/accessibility transmission, configured-provider responsibility, local DPAPI settings, metadata-only history, voice behavior, user controls and deletion boundaries.
+- Linked the brand, launch and privacy documents from README.
+- **Release decision remains NO-GO for public stable distribution.** WIN-001–WIN-015, security/accessibility acceptance, signed installer, update/uninstall lifecycle and provider interoperability still require implementation or physical verification. The launch process is complete; the release gates are not waived.
