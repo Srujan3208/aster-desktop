@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Aster.Desktop</AssemblyName>
     <RootNamespace>Aster.Desktop</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.0.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net481" Version="1.0.3" PrivateAssets="All" />
