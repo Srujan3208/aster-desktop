@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         {
             _history.Record("Application", "Aster Desktop closed");
             _voice.Dispose();
+            _planner.Dispose();
             _voiceOutput.Dispose();
             _cts?.Cancel();
             UnregisterHotKey(new WindowInteropHelper(this).Handle, HotKeyId);
