@@ -11,7 +11,7 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 5 | replica-backend | Complete (Windows CI verified) | local-first model gateway transport, strict HTTPS/loopback endpoint policy, cancellation, bounded responses, status-only provider errors, DPAPI configuration, injectable transport and planner integration; Windows Actions run #97 passed build and all 16 tests |
 | 6 | replica-test | Complete (automated CI verified; interactive acceptance deferred) | Windows Actions run #100 passed Release build and 26/26 tests; comprehensive manual protocol in docs/WINDOWS_MANUAL_TEST_PLAN.md. Physical Windows execution remains an explicit release gate because this environment cannot operate the user's interactive desktop. |
 | 7 | replica-diff | Complete (analysis and prioritization) | docs/CAPABILITY_GAP_ANALYSIS.md; current source inspected, capability matrix and engineering findings documented, P0/P1/P2 priorities and acceptance criteria defined; Windows Actions runs #106–#108 passed. Physical manual tests remain an external release gate. |
-| 8 | replica-entrepreneur | Complete (strategy baseline) | docs/GO_TO_MARKET.md: product thesis, target segments, positioning, MIT/BYOK business model, INR pricing hypotheses, distribution, customer discovery, metrics, cost guardrails, support and legal/privacy gates |
+| 8 | replica-entrepreneur | Complete (strategy baseline; Windows CI verified) | docs/GO_TO_MARKET.md; Windows Actions runs #109–#112 passed, including the final default-branch documentation commit |
 | 9 | replica-brand | Pending | original identity and product language |
 | 10 | replica-launch | Pending | release checklist, privacy, support, and communications |
 | 11 | replica-deploy | Pending | verified Windows build and distributable release artifact |
@@ -182,3 +182,12 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
   - Unit-economics guardrails, support/incident response, privacy, licensing and legal review checklist.
 - The strategy explicitly avoids claims of customers, revenue, market validation, compliance or product-market fit that have not been demonstrated.
 - Stage 9 remains pending; this execution run does not begin brand work.
+
+
+## Stages 1–8 consolidated audit — 2026-12-17
+
+- Rechecked the default-branch tree and confirmed that every required Stage 1–8 artifact referenced by this tracker exists: reconnaissance; architecture, decisions and threat model; design, interaction and accessibility specifications; build foundation; backend; automated/manual test documentation; capability gap analysis; and go-to-market strategy.
+- Rechecked the current tracker, README links, testing protocol, manual Windows checklist and Stage 8 strategy. No missing Stage 1–8 deliverable was found.
+- Stage 8 documentation CI runs #109, #110, #111 and #112 all completed successfully. The latest run #112 (commit `0130b342e60365dc20258332b87d040bafb9f5c6`) passed the Windows job steps: checkout, .NET setup, restore, Release build and test step. Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49957793657.
+- **Remaining external acceptance work:** WIN-001 through WIN-015 in `docs/WINDOWS_MANUAL_TEST_PLAN.md` are still Pending and require an actual interactive Windows desktop, audio devices and a test provider. This is not a missing documentation or CI task and cannot honestly be completed by hosted CI or this repository-only session.
+- Stage 4's build foundation, Stage 5's local gateway, Stage 6's automated test gate, Stage 7's analysis and Stage 8's strategy are complete within their stated scopes. This does not claim live video, full-duplex voice, visual overlays, mid-task redirection, installer signing/updating, physical-device acceptance or proprietary feature parity.
