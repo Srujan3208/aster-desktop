@@ -10,7 +10,9 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 - Typed requests and Windows speech recognition input.
 - Local Windows text-to-speech output with cancellation.
 - Explicit, one-shot primary-screen capture and preview.
-- Configurable OpenAI-compatible vision endpoint.
+- Configurable OpenAI-compatible vision endpoint routed through a local model gateway.
+- HTTPS-only remote provider transport, loopback-only HTTP development support, cancellation, 90-second timeout, and 2 MiB response limit.
+- Provider errors expose status metadata only; response bodies are not echoed or logged.
 - Per-user DPAPI encryption for the API key.
 - Structured action-plan preview and explicit approval before execution.
 - Restricted click, Unicode text injection, keyboard shortcuts and wait actions.
@@ -19,7 +21,7 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 
 ## Known capability gaps
 
-The current implementation is an early Windows foundation, not feature parity with any other product. It does not yet provide continuous live audio/video streaming, low-latency streaming inference, robust UI Automation element targeting, screen overlay annotations/drawing, interruption-driven mid-task replanning, multi-monitor capture, a complete conversational model gateway, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These are tracked as required product work, not represented as completed features.
+The current implementation is an early Windows foundation, not feature parity with any other product. It does not yet provide continuous live audio/video streaming, low-latency streaming inference, robust UI Automation element targeting, screen overlay annotations/drawing, interruption-driven mid-task replanning, multi-monitor capture, streaming provider transports and multi-provider adapters, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These are tracked as required product work, not represented as completed features.
 
 ## Requirements
 
