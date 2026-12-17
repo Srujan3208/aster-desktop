@@ -16,7 +16,7 @@ public sealed class ModelGatewayClient : IDisposable
 
     public ModelGatewayClient() : this(new HttpClient { Timeout = TimeSpan.FromSeconds(90) }) { }
 
-    internal ModelGatewayClient(HttpClient http)
+    public ModelGatewayClient(HttpClient http)
     {
         _http = http ?? throw new ArgumentNullException(nameof(http));
     }
