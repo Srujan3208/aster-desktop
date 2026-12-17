@@ -37,7 +37,7 @@ public sealed class UpdateService
             try
             {
                 var applicationPath = Path.GetFullPath(Assembly.GetEntryAssembly()?.Location ?? string.Empty);
-                const string uninstallSubKey = @"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{A4D1B0B8-8A0E-4E56-9A62-6D98E4A1F2C7}_is1";
+                const string uninstallSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A4D1B0B8-8A0E-4E56-9A62-6D98E4A1F2C7}_is1";
                 foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
                 {
                     using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
