@@ -16,14 +16,20 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 - HTTPS-only remote provider transport, loopback-only HTTP development support, cancellation, 90-second timeout, and 2 MiB response limit.
 - Provider errors expose status metadata only; response bodies are not echoed or logged.
 - Per-user DPAPI encryption for the API key.
-- Structured action-plan preview and explicit approval before execution.
-- Restricted click, Unicode text injection, keyboard shortcuts and wait actions.
-- Stop button and global emergency stop: `Ctrl + Alt + Pause`.
+- Structured action-plan preview and explicit task-level approval before autonomous execution.
+- Bounded observe → plan → act → verify loop: up to 12 action batches or 15 minutes per approved task.
+- Fresh still-image and accessibility-context observation between batches; explicit model completion signal.
+- Per-action policy revalidation against the current primary-display bounds before every input dispatch.
+- Restricted click, Unicode text injection, keyboard shortcuts and wait actions using Windows SendInput.
+- Voice redirection and spoken stop commands while a user-started voice session is active.
+- Stop button, physical keyboard/mouse takeover and global emergency stop: `Ctrl + Alt + Pause`.
+- Screen capture downsampling to at most 1920×1080 and an 8 MiB PNG payload ceiling.
+- Atomic settings-file replacement to avoid truncated configuration writes.
 - Bounded local activity history that excludes prompts, screenshots, model responses, action text and credentials.
 
 ## Known capability gaps
 
-The current implementation is an early Windows foundation, not feature parity with any other product. It does not yet provide continuous live audio/video streaming, low-latency streaming inference, robust UI Automation element targeting, screen overlay annotations/drawing, interruption-driven mid-task replanning, multi-monitor capture, streaming provider transports and multi-provider adapters, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These are tracked as required product work, not represented as completed features.
+The current implementation is an early Windows foundation, not feature parity with any other product. It now supports bounded multi-step task continuation and voice-driven redirection, but still uses separate still-image requests and ordinary request/response model calls. It does not yet provide continuous live audio/video streaming, full-duplex voice, streaming inference, reliable UI Automation element targeting, screen overlay annotations/drawing, pause/resume, multi-monitor capture, provider-specific realtime transports, robust retry/recovery, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These remain tracked as required product work, not represented as completed features.
 
 ## Download and install (Windows)
 
@@ -62,12 +68,13 @@ The script creates `artifacts/publish/AsterDesktop-windows-net481.zip` and a SHA
 
 ## Privacy and safety
 
-- No background screen recording; capture occurs only when requested.
-- A screenshot is sent to your configured model endpoint only after choosing **Capture & plan**.
-- Every plan requires explicit review and approval.
+- No continuous background screen recording or video stream is implemented.
+- The first screenshot is sent to your configured model endpoint only after choosing **Capture & plan** and accepting the consent prompt.
+- If you approve autonomous execution, Aster captures and sends additional still screenshots at verification checkpoints for that same task, until completion, stop or the 12-cycle/15-minute limit.
+- You approve the initial task and action batch once. Follow-up batches are locally revalidated and may run automatically within that approved task; the restricted action allowlist remains in force.
 - Local activity history stores event metadata only; it does not persist prompts, screenshots, model responses or action text.
 - Passwords, OTPs, payments, financial transfers, sending messages, destructive operations and security changes are intentionally excluded from automated execution.
-- Stop with the Stop button or `Ctrl + Alt + Pause`.
+- Stop with the Stop button, say “stop” while voice recognition is active, take over with the physical keyboard/mouse, or press `Ctrl + Alt + Pause`. A new spoken instruction interrupts the current batch and triggers a fresh plan from the latest screen.
 - Provider-side data handling is subject to that provider's terms.
 
 ## Project methodology
