@@ -62,7 +62,7 @@ public sealed class UserInputMonitor : IDisposable
     private IntPtr _mouseHook;
     private bool _disposed;
 
-    public event EventHandler<string>? UserInputDetected;
+    public event Action<string>? UserInputDetected;
 
     public UserInputMonitor()
     {
@@ -97,7 +97,7 @@ public sealed class UserInputMonitor : IDisposable
         {
             var data = Marshal.PtrToStructure<KeyboardHookData>(lParam);
             if ((data.Flags & LlkhfInjected) == 0)
-                UserInputDetected?.Invoke(this, "Physical keyboard input detected. Automation yielded control.");
+                UserInputDetected?.Invoke("Physical keyboard input detected. Automation yielded control.");
         }
         return CallNextHookEx(_keyboardHook, code, wParam, lParam);
     }
@@ -111,7 +111,7 @@ public sealed class UserInputMonitor : IDisposable
         {
             var data = Marshal.PtrToStructure<MouseHookData>(lParam);
             if ((data.Flags & LlmhfInjected) == 0)
-                UserInputDetected?.Invoke(this, "Physical mouse input detected. Automation yielded control.");
+                UserInputDetected?.Invoke("Physical mouse input detected. Automation yielded control.");
         }
         return CallNextHookEx(_mouseHook, code, wParam, lParam);
     }
