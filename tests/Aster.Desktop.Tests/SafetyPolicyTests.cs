@@ -138,3 +138,25 @@ public sealed class ExecutionBoundaryPolicyTests
         Assert.Throws<InvalidOperationException>(() => SafetyPolicy.ValidateAction(action, 0, 1080));
     }
 }
+
+
+public sealed class TaskCompletionContractTests
+{
+    [Fact]
+    public void RejectsCompletedPlanThatStillContainsActions()
+    {
+        var plan = new AutomationPlan
+        {
+            IsComplete = true,
+            Actions = [new AutomationAction { Type = "wait", Milliseconds = 1 }]
+        };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void AcceptsCompletedPlanWithoutActions()
+    {
+        var plan = new AutomationPlan { IsComplete = true, Actions = [] };
+        SafetyPolicy.Validate(plan, 1920, 1080);
+    }
+}
