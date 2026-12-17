@@ -31,18 +31,18 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 
 ## Known capability gaps
 
-The current implementation is an early Windows foundation, not feature parity with any other product. It now supports bounded multi-step task continuation and voice-driven redirection, but still uses separate still-image requests and ordinary request/response model calls. It does not yet provide continuous live audio/video streaming, full-duplex voice, streaming inference, reliable UI Automation element targeting across arbitrary/dynamic applications (the current InvokePattern adapter is deliberately narrow), screen overlay annotations/drawing, pause/resume, multi-monitor capture, provider-specific realtime transports, robust retry/recovery, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These remain tracked as required product work, not represented as completed features.
+The current implementation is an early Windows foundation, not feature parity with any other product. It now supports bounded multi-step task continuation and voice-driven redirection, but still uses separate still-image requests and ordinary request/response model calls. It does not yet provide continuous live audio/video streaming, full-duplex voice, streaming inference, reliable UI Automation element targeting across arbitrary/dynamic applications (the current InvokePattern adapter is deliberately narrow), screen overlay annotations/drawing, pause/resume, multi-monitor capture, provider-specific realtime transports, robust retry/recovery, signed MSIX packaging or end-to-end Windows runtime verification. Automatic GitHub Releases updates are implemented for installed copies; signing and physical acceptance remain release work.
 
 ## Download and install (Windows)
 
-**[Download the latest Aster Desktop Windows installer](https://github.com/Srujan3208/aster-desktop/actions/runs/49966161381)**
+**Download Aster Desktop from GitHub Releases (https://github.com/Srujan3208/aster-desktop/releases)**
 
 1. Open the workflow run linked above and scroll to **Artifacts**.
-2. Download **AsterDesktop-Windows-Installer** and extract the downloaded ZIP.
+2. Open the newest versioned prerelease and download **Aster-Setup.exe** and **Aster-Setup.exe.sha256**.
 3. Double-click **Aster-Setup.exe** and follow the setup wizard.
 4. Choose whether to create a desktop shortcut, finish setup, then launch **Aster Desktop** from the Start Menu or desktop shortcut.
 
-The installer is built for Windows x64 and installs the app under **Program Files\Aster Desktop**. It creates a Start Menu shortcut and an uninstall entry. Windows may show a SmartScreen/unknown-publisher warning because this installer is currently unsigned. The installer checks for **.NET Framework 4.8.1** and provides a link if it is missing. The GitHub Actions artifact from run #198 is retained until **31 December 2026**; download it before it expires.
+The installer is built for Windows x64 and installs the app under **Program Files\Aster Desktop**. It creates a Start Menu shortcut and an uninstall entry. Windows may show a SmartScreen/unknown-publisher warning because this installer is currently unsigned. The installer checks for **.NET Framework 4.8.1** and provides a link if it is missing. Release assets remain available with their GitHub Release and are not subject to the 14-day Actions-artifact retention period.
 
 ## Requirements
 
@@ -66,7 +66,7 @@ Run on Windows with the .NET SDK and .NET Framework 4.8.1 targeting pack:
 ./scripts/publish.ps1 -Configuration Release
 ```
 
-The script creates `artifacts/publish/AsterDesktop-windows-net481.zip` and a SHA-256 checksum. This is a framework-dependent preview package; .NET Framework 4.8.1 must be installed. It is not a signed installer, MSIX package or auto-updater. See [Windows deployment and artifact verification](docs/DEPLOYMENT.md).
+The script creates a versioned installer, developer ZIP and SHA-256 checksums. CI publishes the installer assets as a versioned GitHub prerelease for the in-app updater. This is a framework-dependent preview package; .NET Framework 4.8.1 must be installed. The installer is currently unsigned. Installed copies check at startup and every six hours while idle, download updates in the background, ask before restarting, and run the in-place installer with Windows elevation. Users do not need to download a new EXE manually for subsequent releases. See [Windows deployment and OTA updates](docs/DEPLOYMENT.md).
 
 ## Privacy and safety
 
