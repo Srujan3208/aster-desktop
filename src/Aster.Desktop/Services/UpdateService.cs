@@ -40,16 +40,21 @@ public sealed class UpdateService
                 const string uninstallSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A4D1B0B8-8A0E-4E56-9A62-6D98E4A1F2C7}_is1";
                 foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
                 {
-                    using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
-                    using (var uninstall = machine.OpenSubKey(uninstallSubKey))
+                    try
                     {
-                        var installLocation = uninstall?.GetValue("InstallLocation") as string;
-                        if (string.IsNullOrWhiteSpace(installLocation)) continue;
-                        var installRoot = Path.GetFullPath(installLocation).TrimEnd(Path.DirectorySeparatorChar)
-                                          + Path.DirectorySeparatorChar;
-                        if (applicationPath.StartsWith(installRoot, StringComparison.OrdinalIgnoreCase))
-                            return true;
+                        using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                        using (var uninstall = machine.OpenSubKey(uninstallSubKey))
+                        {
+                            var installLocation = uninstall?.GetValue("InstallLocation") as string;
+                            if (string.IsNullOrWhiteSpace(installLocation)) continue;
+                            var installRoot = Path.GetFullPath(installLocation).TrimEnd(Path.DirectorySeparatorChar)
+                                              + Path.DirectorySeparatorChar;
+                            if (applicationPath.StartsWith(installRoot, StringComparison.OrdinalIgnoreCase))
+                                return true;
+                        }
                     }
+                    catch (PlatformNotSupportedException) { }
+                    catch (ArgumentException) { }
                 }
             }
             catch { }
