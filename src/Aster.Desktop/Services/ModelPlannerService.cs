@@ -3,7 +3,7 @@ using Aster.Desktop.Models;
 
 namespace Aster.Desktop.Services;
 
-public sealed class ModelPlannerService
+public sealed class ModelPlannerService : IDisposable
 {
     private readonly ModelGatewayClient _gateway;
 
@@ -13,6 +13,8 @@ public sealed class ModelPlannerService
     {
         _gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
     }
+
+    public void Dispose() => _gateway.Dispose();
 
     public async Task<AutomationPlan> CreatePlanAsync(string baseUrl, string model, string apiKey,
         string instruction, byte[] screenshot, CancellationToken token, string accessibilityOutline = "")
@@ -81,7 +83,7 @@ public sealed class ModelPlannerService
             content = content.Trim();
         }
         return JsonSerializer.Deserialize<AutomationPlan>(content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow })
             ?? throw new InvalidOperationException("Model response was not a valid action plan.");
     }
 }
