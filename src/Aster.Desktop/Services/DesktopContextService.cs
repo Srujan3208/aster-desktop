@@ -131,7 +131,7 @@ public sealed class DesktopContextService
 
     public void EnsureClickIsSafe(int x, int y)
     {
-        var point = new Point(x, y);
+        var point = new System.Windows.Point(x, y);
         if (_blockedClickBounds.Any(bounds => bounds.Contains(point)))
             throw new InvalidOperationException("The click target overlaps a password or sensitive control. Choose a different target.");
     }
@@ -161,7 +161,7 @@ public sealed class DesktopContextService
 
     public void InvokeElement(string? elementId)
     {
-        if (string.IsNullOrWhiteSpace(elementId) || !_elements.TryGetValue(elementId, out var element))
+        if (string.IsNullOrWhiteSpace(elementId) || !_elements.TryGetValue(elementId!, out var element))
             throw new InvalidOperationException("The accessible control reference is missing or stale.");
 
         ActivateObservedWindow();
