@@ -24,5 +24,8 @@
 | Error state | Error is visible and announced |
 | Running state | Stop remains enabled and discoverable |
 
+## UI Automation safety boundary
+Aster exposes ephemeral identifiers only for visible, enabled, named foreground controls that support InvokePattern. It does not read text/value patterns and excludes password, edit and document subtrees. The identifier is valid only for the current foreground-window observation; stale or changed-window references must fail closed. This limited adapter does not replace keyboard accessibility testing.
+
 ## Known gaps
 The current XAML has not been verified with Narrator or multiple display scale factors. Some controls rely on visible Content rather than explicit AutomationProperties. A dedicated responsive breakpoint and high-contrast theme are not yet implemented. These are engineering acceptance items, not claims of completion.
