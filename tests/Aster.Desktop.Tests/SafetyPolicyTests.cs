@@ -198,3 +198,28 @@ public sealed class UiAutomationActionPolicyTests
         Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
     }
 }
+
+
+public sealed class CaptureCoordinateMappingTests
+{
+    [Fact]
+    public void MapsDownsampledCoordinatesToHighResolutionDisplay()
+    {
+        var mapped = ScreenCaptureService.ScaleCapturePoint(960, 540, 1920, 1080, 3840, 2160);
+        Assert.Equal((1920, 1080), mapped);
+    }
+
+    [Fact]
+    public void PreservesCoordinatesWhenCaptureAndDisplaySizesMatch()
+    {
+        var mapped = ScreenCaptureService.ScaleCapturePoint(640, 360, 1920, 1080, 1920, 1080);
+        Assert.Equal((640, 360), mapped);
+    }
+
+    [Fact]
+    public void RejectsCoordinatesOutsideCapturedImage()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ScreenCaptureService.ScaleCapturePoint(1920, 0, 1920, 1080, 3840, 2160));
+    }
+}
