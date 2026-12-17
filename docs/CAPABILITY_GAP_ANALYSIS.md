@@ -23,10 +23,10 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 | Natural-language task input | Implemented | WPF prompt composer accepts typed requests. |
 | Voice input/output | Partial | Windows dictation recognition and local speech synthesis remain separate; active voice recognition can redirect or stop an autonomous task, but there is no full-duplex model voice session. |
 | Live screen perception | Partial | Bounded primary-display still screenshots after consent and at autonomous verification checkpoints; no continuous Windows Graphics Capture stream or frame cadence. |
-| Accessibility understanding | Partial | Bounded, read-only Control View outline; no stable element targeting, UIA action execution or semantic locator fallback. Sensitive edit/document/password subtrees are excluded. |
+| Accessibility understanding | Partial | Bounded Control View outline with ephemeral IDs for visible, enabled, non-sensitive controls exposing InvokePattern; foreground window/process and stale references are checked before invocation. No selection patterns, robust semantic locators or broad application coverage. Sensitive edit/document/password subtrees are excluded. |
 | Model reasoning/transport | Partial | One user-configured OpenAI-compatible Chat Completions endpoint, image request and JSON response; no streaming response transport, provider failover or model-independent orchestration. |
 | Action planning and review | Partial / implemented bounded loop | Structured plans, explicit task-level approval, up to 12 observe/plan/act/verify cycles, isComplete signal and per-action local revalidation; no durable task journal or independently testable orchestration service. |
-| Mouse/keyboard control | Partial | Coordinate clicks, Unicode text and narrow shortcuts; no semantic UIA invocation or multi-monitor coordinate model. |
+| Mouse/keyboard control | Partial | Coordinate clicks, Unicode text, narrow shortcuts and constrained UIA InvokePattern actions; no broad semantic locator strategy or multi-monitor coordinate model. |
 | User interruption | Partial | Stop button, Ctrl+Alt+Pause, physical-input hooks, spoken stop and voice-driven redirection while Voice is active; no pause/resume or live duplex turn-taking, and hooks need interactive validation. |
 | Visual annotations | Missing | No screen overlay, pointer highlight, target bounding boxes or user-visible action annotations. |
 | Session/activity history | Partial | Local bounded metadata-only history; no replayable task timeline, per-action trace, export or retention UI. |
@@ -63,8 +63,9 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 
 ### P1 — Required for a useful daily-driver experience
 
-5. **UI Automation targeting**
-   - Add a narrow, testable UIA action adapter for stable controls (for example, invoke buttons and select known controls) with a coordinate fallback.
+5. **Broader UI Automation targeting**
+   - A constrained InvokePattern adapter is now implemented for visible, enabled, named, non-sensitive foreground controls. It uses ephemeral e1–e60 IDs and checks the foreground HWND/process before invocation.
+   - Remaining work: add carefully allowlisted selection patterns, robust semantic locators for dynamic apps, stronger post-action verification and interactive Windows coverage.
    - Never read password or free-form field contents without a separate explicit feature and consent review.
    - Acceptance: target controls by accessible identity, verify the target belongs to the expected foreground application, and stop if the element becomes stale or ambiguous.
 
@@ -103,7 +104,7 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 |---|---|---|---|
 | Per-action policy is now revalidated at the executor boundary | SafetyPolicy.ValidateAction is called immediately before every action using current primary-display bounds | The sensitive-intent filter remains heuristic; executor fault paths need more tests | Keep capability allowlists authoritative and add fault-injection coverage for native input cleanup. |
 | Sensitive-intent policy is a term list | SafetyPolicy.ContainsSensitiveIntent uses substring matching | Misspellings, encoding, indirect requests or context can evade a heuristic | Keep it as defense-in-depth only; use capability allowlists and explicit user approval as primary controls. |
-| UIA outline is descriptive, not actionable | DesktopContextService reads names only and never invokes controls | Coordinate-only automation is fragile and hard to verify | Add a separate, constrained UIA action adapter with target verification. |
+| UIA invocation is intentionally narrow | DesktopContextService exposes ephemeral IDs only for visible, enabled, non-sensitive InvokePattern controls and rechecks the foreground HWND/process | Dynamic or stale controls and apps without InvokePattern still require coordinate fallback | Extend with safe selection patterns and semantic verification after physical Windows testing. |
 | Native input now uses SendInput | ComputerControlService uses typed mouse/keyboard INPUT structures for clicks, shortcuts and Unicode text | Native API failures and key-up edge cases still need Windows integration tests | Add native input fault-injection and physical takeover verification on Windows. |
 | Settings writes are now atomic | SettingsService writes a same-directory temporary file and atomically replaces settings.json | Load still silently falls back on read/decryption errors | Add schema versioning and a visible recovery path without overwriting unreadable settings. |
 | Screenshot size is now bounded | ScreenCaptureService downsamples to 1920×1080 and rejects PNG payloads above 8 MiB | High-detail captures can still exceed the byte ceiling and fail closed | Benchmark JPEG/PNG trade-offs and expose configurable image quality/size settings. |
