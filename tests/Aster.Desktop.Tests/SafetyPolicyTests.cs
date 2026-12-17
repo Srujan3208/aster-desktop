@@ -223,3 +223,38 @@ public sealed class CaptureCoordinateMappingTests
             ScreenCaptureService.ScaleCapturePoint(1920, 0, 1920, 1080, 3840, 2160));
     }
 }
+
+
+public sealed class UpdateServiceTests
+{
+    [Theory]
+    [InlineData("0.1.0.10", "v0.1.0.11", true)]
+    [InlineData("0.1.0.11", "v0.1.0.10", false)]
+    [InlineData("0.1.0.11", "v0.1.0.11", false)]
+    [InlineData("0.1.0.0", "v0.1.0.203", true)]
+    [InlineData("invalid", "v0.1.0.203", false)]
+    [InlineData("0.1.0.1", "latest", false)]
+    public void ComparesReleaseVersionsSafely(string current, string candidate, bool expected)
+    {
+        Assert.Equal(expected, UpdateService.IsNewerVersion(current, candidate));
+    }
+
+    [Theory]
+    [InlineData("SHA256  Aster-Setup.exe  0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")]
+    [InlineData("0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF  Aster-Setup.exe",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")]
+    public void ParsesInstallerSha256(string checksum, string expected)
+    {
+        Assert.Equal(expected, UpdateService.ParseSha256(checksum));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("no checksum available")]
+    [InlineData("1234")]
+    public void RejectsInvalidInstallerChecksum(string checksum)
+    {
+        Assert.Throws<InvalidDataException>(() => UpdateService.ParseSha256(checksum));
+    }
+}
