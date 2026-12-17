@@ -160,3 +160,41 @@ public sealed class TaskCompletionContractTests
         SafetyPolicy.Validate(plan, 1920, 1080);
     }
 }
+
+
+public sealed class UiAutomationActionPolicyTests
+{
+    [Fact]
+    public void AcceptsCurrentOutlineElementReference()
+    {
+        var plan = new AutomationPlan
+        {
+            Actions = [new AutomationAction { Type = "invoke", ElementId = "e12" }]
+        };
+        SafetyPolicy.Validate(plan, 1920, 1080);
+    }
+
+    [Theory]
+    [InlineData("e0")]
+    [InlineData("e61")]
+    [InlineData("button1")]
+    [InlineData("e999")]
+    public void RejectsInvalidOutlineElementReference(string elementId)
+    {
+        var plan = new AutomationPlan
+        {
+            Actions = [new AutomationAction { Type = "invoke", ElementId = elementId }]
+        };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsUnexpectedFieldsOnInvokeAction()
+    {
+        var plan = new AutomationPlan
+        {
+            Actions = [new AutomationAction { Type = "invoke", ElementId = "e1", Text = "unexpected" }]
+        };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+}
