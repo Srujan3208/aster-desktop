@@ -144,7 +144,15 @@ public partial class MainWindow : Window
             SpeakResponseButton.IsEnabled = !string.IsNullOrWhiteSpace(_lastResponse);
             AddMessage("Aster", _plan.Message);
             _history.Record("Plan", $"A plan with {_plan.Actions.Count} validated actions was prepared");
-            SetStatus("Plan ready for review");
+            if (_plan.IsComplete)
+            {
+                AddMessage("Aster", _plan.Message);
+                SetStatus("Task appears complete");
+            }
+            else
+            {
+                SetStatus("Plan ready for review");
+            }
         }
         catch (Exception ex)
         {
@@ -326,7 +334,7 @@ public partial class MainWindow : Window
         var outline = _desktopContext.ReadForegroundOutline();
         var completed = completedActions.Count == 0
             ? "No complete action batches have been recorded yet."
-            : string.Join(Environment.NewLine, completedActions.Take(30));
+            : string.Join(Environment.NewLine, completedActions.Skip(Math.Max(0, completedActions.Count - 30)));
         var instruction =
             "Continue this user's desktop task. Original goal: " + goal + "\n" +
             "Previously completed actions (context only; do not repeat them):\n" + completed + "\n" +
