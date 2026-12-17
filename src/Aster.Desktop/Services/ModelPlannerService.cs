@@ -9,7 +9,7 @@ public sealed class ModelPlannerService : IDisposable
 
     public ModelPlannerService() : this(new ModelGatewayClient()) { }
 
-    internal ModelPlannerService(ModelGatewayClient gateway)
+    public ModelPlannerService(ModelGatewayClient gateway)
     {
         _gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
     }
