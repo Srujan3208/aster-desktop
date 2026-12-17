@@ -60,7 +60,7 @@ flowchart LR
 | SettingsService | Load/save endpoint and model; protect API key with DPAPI CurrentUser | Send credentials to a hosted Aster service |
 | VoiceInputService | Convert user-started speech to text; route in-task speech to redirect/stop handling | Start screen capture or execute desktop actions by itself |
 | VoiceOutputService | Speak the latest assistant response locally on user request | Send speech audio to a model provider or speak without user action |
-| UpdateService | Check versioned GitHub prereleases at startup/6-hour idle intervals, stream installer downloads, verify SHA-256, launch in-place elevated installer | Update portable/developer builds, bypass checksum validation or send user task data to GitHub |
+| UpdateService | Check versioned GitHub prereleases at startup/6-hour intervals when no task is executing, stream installer downloads, verify SHA-256, launch in-place elevated installer | Update portable/developer builds, bypass checksum validation or send user task data to GitHub |
 
 ## 5. Primary workflow and state transitions
 
