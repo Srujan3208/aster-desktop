@@ -29,9 +29,9 @@ The user configures base URL, model identifier, and API key in Settings. Setting
 
 A screenshot and its accompanying instruction are sent only after explicit user action and consent. Provider-side retention and processing remain governed by the selected provider's terms and settings.
 
-## Verification still required
+## Verification status
 
-- Windows CI for the gateway and planner integration.
-- Automated tests for endpoint policy, response-size limits, cancellation, provider error redaction, and malformed provider envelopes.
-- Windows runtime verification against at least one supported provider and one local loopback-compatible test server.
+- Windows Actions run #97 passed the Release build and all 16 tests for the gateway/planner baseline: https://github.com/Srujan3208/aster-desktop/actions/runs/49956452793.
+- Stage 6 adds more direct planner-integration and safety-policy boundary tests; their Windows CI result is tracked in `docs/REPLICA_SKILL_EXECUTION.md`.
+- Real interactive Windows runtime verification against a supported provider and a local loopback-compatible test server remains pending. Follow `docs/WINDOWS_MANUAL_TEST_PLAN.md`; hosted CI cannot validate microphone permissions, desktop hooks, screen capture, WPF rendering, or real input arbitration.
 - Future adapters must preserve the same credential, consent, cancellation, response-size, and no-sensitive-logging guarantees.
