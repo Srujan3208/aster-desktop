@@ -271,3 +271,27 @@ The original 11-stage replica-skill methodology remains complete as a research/d
 - Diagnostics export/retention controls, accessibility/localization acceptance, signed installer, automatic updates and rollback.
 - All 20 interactive cases in `docs/WINDOWS_MANUAL_TEST_PLAN.md` remain pending until executed on real Windows hardware with microphone, display and provider access.
 - Repeatable performance benchmarks on representative hardware are not yet available. No claim that Aster is faster than Skydive is made.
+
+
+## Post-methodology product remediation — constrained UI Automation slice
+
+- Extended the foreground accessibility outline with ephemeral `e1`–`e60` identifiers only for visible, enabled, named, non-sensitive controls exposing `InvokePattern`.
+- Added a structured `invoke` action. The planner is instructed to prefer semantic activation for eligible buttons/links and retain coordinate actions as a fallback.
+- The executor rechecks the captured foreground window handle and process, element availability, enabled/off-screen/password/edit/document state, sensitive control labels and current `InvokePattern` support before invoking. A stale or changed-window reference fails closed.
+- No ValuePattern/TextPattern content is read. Edit/document/password subtrees remain excluded.
+- Added automated tests for valid/invalid ephemeral IDs and unexpected fields.
+- Updated README, architecture, privacy, capability analysis, accessibility notes and the manual Windows acceptance protocol (WIN-021).
+
+### Verification evidence
+
+- Windows Actions run #161 for commit `235c5cba3c2a32b09a0aa9205743a3b5d26ead08` completed successfully: restore, Release build, safety-policy tests, installer compile and artifact upload all passed.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49964841702
+- Installer artifact `AsterDesktop-Windows-Installer`, ID `17075497288`, size 2,506,548 bytes, expires 31 December 2026. Archive SHA-256 digest: `95c34ba16124f39fb15145a1ff7af728431c9c31f1da37cfb32465ca37405276`.
+- This CI result proves compilation and automated tests, not that UIA invocation works in every Windows application. WIN-021 remains a physical Windows acceptance test.
+
+### Remaining UI Automation work
+
+- Support carefully allowlisted selection patterns only after a threat-model and consent review.
+- Add robust semantic locator matching and recovery for changing/dynamic UI trees.
+- Add independent post-action verification and better handling of stale elements across dialogs/navigation.
+- Test on real Windows 10/11 with Narrator, elevated apps, DPI scaling and different UI frameworks.
