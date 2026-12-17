@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Windows;
 using System.Windows.Automation;
 
 namespace Aster.Desktop.Services;
@@ -30,12 +31,14 @@ public sealed class DesktopContextService
 
     private readonly Dictionary<string, AutomationElement> _elements =
         new Dictionary<string, AutomationElement>(StringComparer.Ordinal);
+    private readonly List<Rect> _blockedClickBounds = new List<Rect>();
     private IntPtr _snapshotForegroundHandle;
     private int _snapshotProcessId;
 
     public string ReadForegroundOutline()
     {
         _elements.Clear();
+        _blockedClickBounds.Clear();
         _snapshotForegroundHandle = IntPtr.Zero;
         _snapshotProcessId = 0;
 
@@ -71,6 +74,9 @@ public sealed class DesktopContextService
                     var isSensitiveControl = current.IsPassword ||
                                              controlType == ControlType.Edit ||
                                              controlType == ControlType.Document;
+                    var bounds = current.BoundingRectangle;
+                    if (!bounds.IsEmpty && (current.IsPassword || ContainsSensitiveControlName(name)))
+                        _blockedClickBounds.Add(bounds);
                     if (!isSensitiveControl && !string.IsNullOrWhiteSpace(name))
                     {
                         var safeName = name.Replace('\r', ' ').Replace('\n', ' ').Trim();
@@ -121,6 +127,31 @@ public sealed class DesktopContextService
         if (!SetForegroundWindow(_snapshotForegroundHandle) ||
             GetForegroundWindow() != _snapshotForegroundHandle)
             throw new InvalidOperationException("Windows could not activate the observed target application. No action was sent.");
+    }
+
+    public void EnsureClickIsSafe(int x, int y)
+    {
+        var point = new Point(x, y);
+        if (_blockedClickBounds.Any(bounds => bounds.Contains(point)))
+            throw new InvalidOperationException("The click target overlaps a password or sensitive control. Choose a different target.");
+    }
+
+    public void EnsureTypingTargetIsSafe()
+    {
+        try
+        {
+            var focused = AutomationElement.FocusedElement;
+            if (focused != null && focused.Current.IsPassword)
+                throw new InvalidOperationException("Text entry into password controls is blocked.");
+        }
+        catch (ElementNotAvailableException)
+        {
+            throw new InvalidOperationException("The focused control changed before text entry. A fresh observation is required.");
+        }
+        catch (COMException)
+        {
+            throw new InvalidOperationException("The focused control could not be verified. Text entry was blocked.");
+        }
     }
 
     public void InvokeElement(string? elementId)
