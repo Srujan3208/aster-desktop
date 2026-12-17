@@ -136,7 +136,7 @@ public partial class MainWindow : Window
             _history.Record("Update started", $"Starting verified installer for version {update.Version}");
             SetStatus($"Installing Aster Desktop {update.Version}…");
             using var installer = _updates.StartInstaller(update);
-            Application.Current.Shutdown();
+            System.Windows.Application.Current.Shutdown();
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
