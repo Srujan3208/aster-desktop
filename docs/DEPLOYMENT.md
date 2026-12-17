@@ -35,4 +35,4 @@ Trust boundary: the current installer is unsigned. The checksum is fetched from 
 
 ## Release restrictions
 
-This is an installable preview, not a signed stable release. Complete physical Windows acceptance WIN-001–WIN-015, security/accessibility review, provider interoperability, code signing, rollback and release approval before public stable distribution. The installer does not claim to solve those release gates.
+This is an installable preview, not a signed stable release. Complete physical Windows acceptance WIN-001–WIN-031, security/accessibility review, provider interoperability, code signing, rollback and release approval before public stable distribution. The installer does not claim to solve those release gates.
