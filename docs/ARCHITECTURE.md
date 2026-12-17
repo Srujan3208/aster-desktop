@@ -60,6 +60,7 @@ flowchart LR
 | SettingsService | Load/save endpoint and model; protect API key with DPAPI CurrentUser | Send credentials to a hosted Aster service |
 | VoiceInputService | Convert user-started speech to text; route in-task speech to redirect/stop handling | Start screen capture or execute desktop actions by itself |
 | VoiceOutputService | Speak the latest assistant response locally on user request | Send speech audio to a model provider or speak without user action |
+| UpdateService | Check versioned GitHub prereleases at startup/6-hour idle intervals, stream installer downloads, verify SHA-256, launch in-place elevated installer | Update portable/developer builds, bypass checksum validation or send user task data to GitHub |
 
 ## 5. Primary workflow and state transitions
 
@@ -181,7 +182,7 @@ The following are planned, not implemented:
 4. Add provider-specific live screen capture and streaming voice only after implementing clear capture indicators, pause/stop semantics, redaction, data minimization and provider transmission controls.
 5. Add an annotation overlay, multi-monitor geometry and repeatable performance benchmarks.
 6. Add optional on-device models and provider adapters without changing the action contract.
-7. Add accessibility acceptance, signed packaging, update/uninstall lifecycle and a Windows compatibility test matrix.
+7. Add accessibility acceptance, Authenticode signing, rollback/update recovery and a Windows compatibility test matrix. The versioned GitHub Release OTA update path is implemented; publisher signing and rollback remain future hardening.
 
 ## 12. Architecture exit criteria
 
