@@ -100,6 +100,7 @@ public sealed class ComputerControlService
                     var target = captureService != null
                         ? captureService.MapCapturePointToScreen(action.X!.Value, action.Y!.Value, bounds.Width, bounds.Height)
                         : (X: action.X!.Value, Y: action.Y!.Value);
+                    desktopContext?.EnsureClickIsSafe(target.X, target.Y);
                     if (!SetCursorPos(target.X, target.Y))
                         throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not position the pointer.");
                     expectedCursor = new POINT { X = target.X, Y = target.Y };
@@ -119,6 +120,7 @@ public sealed class ComputerControlService
                     break;
 
                 case "type":
+                    desktopContext?.EnsureTypingTargetIsSafe();
                     await SendUnicodeTextAsync(action.Text ?? string.Empty, token);
                     report("Entered approved text without changing the clipboard.");
                     break;
