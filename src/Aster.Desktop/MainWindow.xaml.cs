@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Aster.Desktop.Models;
 using Aster.Desktop.Services;
 
@@ -31,6 +32,7 @@ public partial class MainWindow : Window
     private readonly VoiceOutputService _voiceOutput = new();
     private readonly SessionHistoryService _history = new();
     private readonly UpdateService _updates = new();
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(6) };
     private string _lastResponse = string.Empty;
     private AutomationPlan? _plan;
     private CancellationTokenSource? _cts;
@@ -39,6 +41,8 @@ public partial class MainWindow : Window
     private bool _redirectRequested;
     private string? _pendingRedirect;
     private string _activeTaskGoal = string.Empty;
+    private bool _isCheckingForUpdates;
+    private string? _lastPromptedUpdateVersion;
 
     public MainWindow()
     {
@@ -76,13 +80,16 @@ public partial class MainWindow : Window
             SetStatus(status);
             StopSpeechButton.IsEnabled = status.StartsWith("Speaking", StringComparison.OrdinalIgnoreCase);
         });
+        _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync();
         Loaded += async (_, _) =>
         {
             RegisterStopHotKey();
             await CheckForUpdatesAsync();
+            _updateTimer.Start();
         };
         Closed += (_, _) =>
         {
+            _updateTimer.Stop();
             _history.Record("Application", "Aster Desktop closed");
             _voice.Dispose();
             _planner.Dispose();
@@ -94,8 +101,9 @@ public partial class MainWindow : Window
 
     private async Task CheckForUpdatesAsync()
     {
-        if (!_updates.IsInstalled) return;
+        if (!_updates.IsInstalled || _isExecuting || _isCheckingForUpdates) return;
 
+        _isCheckingForUpdates = true;
         try
         {
             SetStatus("Checking for updates…");
@@ -106,6 +114,12 @@ public partial class MainWindow : Window
                 return;
             }
 
+            if (string.Equals(_lastPromptedUpdateVersion, update.Version.ToString(), StringComparison.Ordinal))
+            {
+                SetStatus($"Aster {update.Version} is ready — restart to update");
+                return;
+            }
+
             var answer = MessageBox.Show(this,
                 $"Aster Desktop {update.Version} is available and has been downloaded. " +
                 "Install it now? Aster will close, update itself, and restart automatically.",
@@ -113,6 +127,7 @@ public partial class MainWindow : Window
 
             if (answer != MessageBoxResult.Yes)
             {
+                _lastPromptedUpdateVersion = update.Version.ToString();
                 SetStatus("Update downloaded — installation deferred");
                 _history.Record("Update deferred", $"Version {update.Version} was downloaded; installation was deferred");
                 return;
@@ -132,6 +147,10 @@ public partial class MainWindow : Window
         {
             _history.Record("Update failed", ex.GetType().Name);
             SetStatus("Update check unavailable — continuing with current version");
+        }
+        finally
+        {
+            _isCheckingForUpdates = false;
         }
     }
 
