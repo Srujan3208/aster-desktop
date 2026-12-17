@@ -40,6 +40,12 @@ Local history is metadata-only. Provider error response bodies are not echoed in
 ## Deletion
 Users may remove local settings/history by closing Aster and deleting `%LOCALAPPDATA%\\AsterDesktop` from their own Windows profile. This folder contains `settings.json` and `activity.json`; deleting it also removes the saved endpoint, model and encrypted API-key configuration. Back up anything needed first. Any provider-side copies must be managed directly with that provider.
 
+
+
+## Automatic update traffic
+
+Installed copies contact the public GitHub Releases API at startup and every six hours while idle. When a newer preview version is available, Aster downloads the installer and checksum from the same GitHub release over HTTPS. This request does not include task prompts, screenshots, model responses, API keys, voice transcripts or activity history. GitHub may receive standard network metadata, including IP address, user agent and requested release/asset URLs. The updater only operates for installations under Program Files; portable/developer builds do not check for updates.
+
 ## Contact and updates
 Use project GitHub Issues for general support. For potential vulnerabilities, use the repository's private vulnerability reporting / Security Advisories feature when available. Do not post credentials or sensitive screen content publicly.
 
