@@ -337,3 +337,34 @@ The original 11-stage replica-skill methodology remains complete as a research/d
 - Latest installer artifact: `AsterDesktop-Windows-Installer`, ID `17076855846`, size 2,511,662 bytes, expires 31 December 2026. Archive SHA-256 digest: `6cf471bf15dc97b5dc4c99f5838a8f3d6fa1df549d016414d62251853b826cc5`.
 - README download instructions now point to run #198.
 - This is still an unsigned preview installer. Physical Windows manual acceptance remains outstanding.
+
+
+## Post-methodology product remediation — automatic OTA update lifecycle
+
+### Implemented
+
+- Added a .NET Framework 4.8.1-compatible `UpdateService` that checks the public GitHub Releases API for the highest versioned Aster prerelease.
+- CI now stamps the application, installer and manifest with a unique four-part version: `0.1.0.<GitHub Actions run number>`.
+- Every successful push to `main` and manual workflow dispatch builds/tests the app, compiles the Inno Setup installer and publishes a versioned GitHub prerelease containing:
+  - `Aster-Setup.exe`
+  - `Aster-Setup.exe.sha256`
+  - developer ZIP and its SHA-256 checksum
+- Installed copies under `%ProgramFiles%\\Aster Desktop` check for updates at startup and every six hours while idle. Portable/developer builds are excluded.
+- The updater validates release asset URLs, enforces a 100 MiB installer limit, streams downloads to a temporary file, verifies the SHA-256 checksum before caching, and reuses a previously verified cached installer.
+- The user is prompted before update installation. On approval, the updater launches the installer with Windows elevation and in-place update flags. The existing Inno Setup AppId and install directory are preserved; Restart Manager is enabled to close/restart Aster after replacement.
+- Network errors do not block app startup. An update declined during a session is not repeatedly prompted during that same session.
+- No prompts, screenshots, API keys, transcripts or task history are sent to GitHub. The update endpoint receives ordinary HTTPS network metadata.
+- Updated README, deployment, architecture, privacy, capability-gap and manual acceptance documentation. Added WIN-026 through WIN-031 for OTA end-to-end acceptance.
+
+### Security and release constraints
+
+- Installer is currently unsigned. SHA-256 is an integrity check against the checksum hosted in the same GitHub release, not an independent publisher signature.
+- A trusted Authenticode code-signing certificate is not configured. UAC/SmartScreen may therefore show an unknown-publisher warning.
+- Delta updates and automatic rollback are not implemented. Failed network checks leave the installed version running.
+- The updater currently uses the GitHub prerelease channel while Aster is in preview.
+
+### Verification required
+
+- Automated unit tests cover semantic version selection and checksum parsing/rejection.
+- Windows CI must confirm that the updater compiles against .NET Framework 4.8.1, tests pass, installer compiles, and the release action publishes the exact four assets.
+- WIN-026 through WIN-031 require a real installed Windows app and controlled release test; they remain Pending until executed on an interactive Windows machine.
