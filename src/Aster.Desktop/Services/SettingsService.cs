@@ -30,7 +30,8 @@ public sealed class SettingsService
 
     public void Save(string baseUrl, string model, string apiKey)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        var directory = Path.GetDirectoryName(_path)!;
+        Directory.CreateDirectory(directory);
         var settings = Load();
         settings.BaseUrl = baseUrl.Trim().TrimEnd('/');
         settings.Model = model.Trim();
@@ -39,7 +40,24 @@ public sealed class SettingsService
             var encrypted = ProtectedData.Protect(Encoding.UTF8.GetBytes(apiKey), null, DataProtectionScope.CurrentUser);
             settings.EncryptedApiKey = Convert.ToBase64String(encrypted);
         }
-        File.WriteAllText(_path, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+        // Write beside the destination and atomically replace it. A crash during
+        // serialization must not leave a truncated settings.json behind.
+        var temporaryPath = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporaryPath,
+                JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }),
+                new UTF8Encoding(false));
+            if (File.Exists(_path))
+                File.Replace(temporaryPath, _path, null);
+            else
+                File.Move(temporaryPath, _path);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
     }
 
     public string GetApiKey()
