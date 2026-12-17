@@ -8,8 +8,8 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 2 | replica-architect | Complete (design baseline) | docs/ARCHITECTURE.md, docs/ARCHITECTURE_DECISIONS.md, docs/THREAT_MODEL.md |
 | 3 | replica-design | Complete (specification) | docs/DESIGN.md, docs/INTERACTION_SPEC.md, docs/ACCESSIBILITY.md |
 | 4 | replica-build | Complete (Windows CI verified) | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history, consent-gated screen capture, bounded UIA outline, physical-input takeover cancellation; Windows Actions run #74 passed build and safety tests on the current pre-Stage-5 baseline |
-| 5 | replica-backend | In progress | local-first model gateway transport, bounded responses, HTTPS/loopback endpoint policy, cancellation, safe provider errors, DPAPI configuration; integration verification pending |
-| 6 | replica-test | Pending | automated tests plus Windows manual verification |
+| 5 | replica-backend | Complete (Windows CI verified) | local-first model gateway transport, strict HTTPS/loopback endpoint policy, cancellation, bounded responses, status-only provider errors, DPAPI configuration, injectable transport and planner integration; Windows Actions run #97 passed build and all 16 tests |
+| 6 | replica-test | In progress | planner/gateway integration tests, strict response parsing, safety-policy boundary coverage, Windows manual test protocol and execution evidence |
 | 7 | replica-diff | Pending | evidence-based capability gap analysis |
 | 8 | replica-entrepreneur | Pending | user, market, pricing, distribution, and support strategy |
 | 9 | replica-brand | Pending | original identity and product language |
@@ -107,3 +107,23 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Added injectable HTTP transport and focused gateway tests for rejecting non-loopback HTTP, suppressing provider error bodies, and sending the configured bearer credential to the expected endpoint. Commit: `88be1b0` (injectable transport), `3c38111` (tests). Windows Actions run #80 is queued; this test addition is not yet verified by CI.
 
 - CI runs #75–#78 initially failed at the desktop build because `ModelGatewayClient` omitted `System.IO` for `MemoryStream`; the exact compiler diagnostic was inspected from the Windows job log. Added the missing import in `bf06d4e` and made the planner's post-validation nullable contract explicit in `d3ef989`. The subsequent Windows Actions run is pending; do not claim this correction is verified until it passes.
+
+
+## Stage 5 exit — local model gateway
+
+- Stage 5 is complete as the local provider-transport and planning integration foundation. It does not introduce a hosted Aster backend, account service, database, telemetry pipeline, or credential relay.
+- `ModelGatewayClient` owns provider HTTP transport and enforces HTTPS for remote endpoints, loopback-only HTTP for development, rejects URI user-info/query/fragment, uses bearer authorization, applies the 90-second HttpClient timeout, propagates cancellation (including an already-cancelled token), caps provider responses at 2 MiB, and emits status-only errors without echoing provider response bodies.
+- `ModelPlannerService` uses the gateway, validates the Chat Completions response envelope, and rejects unknown JSON properties rather than silently discarding them. Its gateway is injectable for tests and disposed with the desktop window.
+- Settings validation uses the same HTTPS/loopback endpoint policy and rejects URI credentials/query/fragment. API keys continue to be stored with DPAPI CurrentUser.
+- Windows Actions run #97 for commit `e7391b3bdd580e8c4a806ec304eca6531cff4edb` completed successfully. Restore and Release build passed; the test suite passed **16/16**, with zero failures and zero skips.
+- Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49956452793
+- The CI run caught and drove corrections for a missing System.IO import, missing System.Net.Http test reference, a framework-incompatible HttpStatusCode enum member, endpoint-condition syntax, and cancellation behavior. The final run #97 is the successful verification; earlier failures are retained as troubleshooting history, not represented as successful.
+- Stage 5 does not establish live provider connectivity with the user's real credentials or a real Windows interactive desktop. Those are not available in CI and remain manual verification items.
+
+## Stage 6 implementation log — 2026-12-17
+
+- Stage 6 begins with the already passing Stage 5 test baseline (16/16) and adds direct planner integration tests and expanded safety-policy edge cases.
+- Added tests for multimodal request construction (instruction, accessibility outline and PNG payload), successful response parsing, malformed provider envelopes, and rejection of unknown action properties.
+- Expanded safety tests for case-insensitive approved shortcuts, invalid wait bounds, overlong text, unexpected press fields, null actions and null plan messages.
+- New test commits: `a0e93d3` (planner integration), `7b7dc5e` (safety boundaries). These changes require a new Windows Actions run; do not claim them as passing until CI finishes.
+- Windows interactive manual verification remains required. A checklist is maintained in `docs/WINDOWS_MANUAL_TEST_PLAN.md`; no real-device test is claimed from hosted CI.
