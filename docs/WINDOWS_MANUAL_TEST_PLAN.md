@@ -44,6 +44,13 @@
 
 | WIN-025 | Per-monitor DPI behavior | Move Aster and a disposable target app between monitors with different scaling factors; repeat capture, click and UIA tests. | Windows per-monitor DPI awareness keeps capture, UIA bounds and SendInput coordinates aligned; no wrong-window or offset clicks occur. | Pending |
 
+| WIN-026 | OTA version discovery | Install a lower version under Program Files, then publish a newer versioned GitHub prerelease. Launch Aster. | Aster detects the higher semantic version and does not offer an update when the installed version is current. | Pending |
+| WIN-027 | OTA integrity verification | Serve a test release with a valid installer/checksum, then repeat with a deliberately mismatched checksum and oversized asset. | Valid installer is cached only after checksum verification; tampered or oversized assets are rejected and never launched. | Pending |
+| WIN-028 | In-place OTA installation | Install an older release, launch Aster, accept a newer release update and approve Windows elevation. | Installer upgrades the same Program Files directory/AppId, closes the old process, replaces files and restarts Aster; user settings remain intact. | Pending |
+| WIN-029 | Offline startup resilience | Launch installed Aster while GitHub is unreachable or returns 429/5xx. | Aster remains usable on the installed version; update failure is metadata-only and does not block startup. | Pending |
+| WIN-030 | Periodic update check | Keep Aster open and idle; publish a new prerelease and wait for the six-hour check, then repeat while a task is executing. | Idle app discovers the release; an active task is never interrupted by the updater. | Pending |
+| WIN-031 | CI release publication | Push a tested commit to main and inspect the workflow and GitHub Releases page. | CI stamps a unique four-part version, runs tests, builds installer/checksum, and publishes all four release assets as a prerelease; pull requests publish no release. | Pending |
+
 ## Evidence to capture
 
 For each executed case, record:
@@ -54,4 +61,4 @@ For each executed case, record:
 
 ## Acceptance gate
 
-Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-025 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
+Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-031 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
