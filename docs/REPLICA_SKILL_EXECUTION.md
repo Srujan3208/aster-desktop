@@ -14,7 +14,7 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 8 | replica-entrepreneur | Complete (strategy baseline; Windows CI verified) | docs/GO_TO_MARKET.md; Windows Actions runs #109–#112 passed, including the final default-branch documentation commit |
 | 9 | replica-brand | Complete (brand foundation) | docs/BRAND.md; original four-point vector mark in assets/aster-mark.svg; product voice, palette, usage rules and non-affiliation guidance |
 | 10 | replica-launch | Complete (readiness plan; release NO-GO) | docs/LAUNCH.md and docs/PRIVACY.md; explicit release gates, support/incident process, data-flow disclosure and rollout checklist; stable release remains blocked by listed gates |
-| 11 | replica-deploy | Pending | verified Windows build and distributable release artifact |
+| 11 | replica-deploy | In progress (Windows package and CI gate added; verification pending) | `scripts/publish.ps1` creates a provenance-stamped ZIP and SHA-256; Windows workflow packages/uploads it on main pushes and manual dispatch; see `docs/DEPLOYMENT.md`. Do not close until the exact commit's publish job and uploaded artifact are verified. |
 
 ## Stage 4 implementation notes
 
@@ -206,3 +206,12 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Added `docs/PRIVACY.md` describing current screenshot/accessibility transmission, configured-provider responsibility, local DPAPI settings, metadata-only history, voice behavior, user controls and deletion boundaries.
 - Linked the brand, launch and privacy documents from README.
 - **Release decision remains NO-GO for public stable distribution.** WIN-001–WIN-015, security/accessibility acceptance, signed installer, update/uninstall lifecycle and provider interoperability still require implementation or physical verification. The launch process is complete; the release gates are not waived.
+
+
+## Stage 11 implementation — Windows preview packaging
+
+- Reworked `scripts/publish.ps1` to run a Release publish, verify the executable, write `build-info.json` with version/commit/target metadata, hash the executable, create `AsterDesktop-windows-net481.zip`, and write an adjacent ZIP SHA-256 checksum.
+- Updated `.github/workflows/windows-build.yml` so pushes to `main` and manual workflow dispatches package the Windows app after restore/build/tests and upload the ZIP plus checksum as a 14-day Actions artifact. Pull requests do not publish distributables.
+- Corrected README publish instructions and added `docs/DEPLOYMENT.md` covering reproducibility, provenance, checksum verification and explicit preview-only restrictions.
+- Package is framework-dependent and requires .NET Framework 4.8.1. It is not an installer, signed MSIX, automatic updater or stable public release.
+- Stage 11 remains open until the Windows workflow for the exact commit succeeds, the Actions artifact is present and inspectable, and its checksum is verified. Physical Windows acceptance WIN-001–WIN-015 and the Stage 10 stable-release NO-GO remain unchanged.
