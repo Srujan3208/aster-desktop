@@ -145,8 +145,8 @@ public partial class MainWindow : Window
             _plan = await _planner.CreatePlanAsync(config.BaseUrl, config.Model, _settings.GetApiKey(),
                 instruction, screenshot, _cts.Token, accessibilityOutline);
 
-            var screen = _capture.GetPrimaryScreenSize();
-            SafetyPolicy.Validate(_plan, screen.Width, screen.Height);
+            var captureSize = _capture.GetLastCaptureSize();
+            SafetyPolicy.Validate(_plan, captureSize.Width, captureSize.Height);
             PlanList.Items.Clear();
             foreach (var action in _plan.Actions) PlanList.Items.Add(action.ToString());
             PlanCount.Text = _plan.Actions.Count + " actions";
@@ -242,7 +242,7 @@ public partial class MainWindow : Window
                     {
                         SetStatus($"Executing step {completedCycles + 1}…");
                         await _computer.ExecuteAsync(currentPlan, () => _stopped,
-                            text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token, _desktopContext);
+                            text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token, _desktopContext, _capture);
                         completedActions.AddRange(currentPlan.Actions.Select(a => a.ToString()));
                         _history.Record("Checkpoint", $"Completed action batch {completedCycles + 1}");
                     }
@@ -270,8 +270,8 @@ public partial class MainWindow : Window
                     continue;
                 }
 
-                var screen = _capture.GetPrimaryScreenSize();
-                SafetyPolicy.Validate(nextPlan, screen.Width, screen.Height);
+                var captureSize = _capture.GetLastCaptureSize();
+                SafetyPolicy.Validate(nextPlan, captureSize.Width, captureSize.Height);
 
                 if (nextPlan.IsComplete)
                 {
