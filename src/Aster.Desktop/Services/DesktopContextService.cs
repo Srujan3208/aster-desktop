@@ -201,7 +201,7 @@ public sealed class DesktopContextService
 
     private static bool ContainsSensitiveControlName(string name)
     {
-        string[] blockedTerms = { "delete", "remove", "send", "submit", "pay", "payment", "purchase", "transfer", "password", "security", "confirm", "otp", "verification", "credit card", "cvv", "bank account" };
+        string[] blockedTerms = { "delete", "remove", "send", "submit", "pay", "payment", "purchase", "transfer", "password", "security", "confirm", "otp", "verification", "credit card", "card number", "cvv", "bank account", "account number", "pin" };
         return blockedTerms.Any(term => name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
     }
 }
