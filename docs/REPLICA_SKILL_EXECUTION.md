@@ -10,8 +10,8 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 4 | replica-build | Complete (Windows CI verified) | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history, consent-gated screen capture, bounded UIA outline, physical-input takeover cancellation; Windows Actions run #74 passed build and safety tests on the current pre-Stage-5 baseline |
 | 5 | replica-backend | Complete (Windows CI verified) | local-first model gateway transport, strict HTTPS/loopback endpoint policy, cancellation, bounded responses, status-only provider errors, DPAPI configuration, injectable transport and planner integration; Windows Actions run #97 passed build and all 16 tests |
 | 6 | replica-test | Complete (automated CI verified; interactive acceptance deferred) | Windows Actions run #100 passed Release build and 26/26 tests; comprehensive manual protocol in docs/WINDOWS_MANUAL_TEST_PLAN.md. Physical Windows execution remains an explicit release gate because this environment cannot operate the user's interactive desktop. |
-| 7 | replica-diff | In progress | docs/CAPABILITY_GAP_ANALYSIS.md: evidence-based implemented/partial/missing matrix, P0/P1/P2 priorities, source-backed engineering findings and acceptance criteria |
-| 8 | replica-entrepreneur | Pending | user, market, pricing, distribution, and support strategy |
+| 7 | replica-diff | Complete (analysis and prioritization) | docs/CAPABILITY_GAP_ANALYSIS.md; current source inspected, capability matrix and engineering findings documented, P0/P1/P2 priorities and acceptance criteria defined; Windows Actions runs #106–#108 passed. Physical manual tests remain an external release gate. |
+| 8 | replica-entrepreneur | In progress | market segment, positioning, pricing hypotheses, distribution, support, validation experiments and unit-economics guardrails in docs/GO_TO_MARKET.md |
 | 9 | replica-brand | Pending | original identity and product language |
 | 10 | replica-launch | Pending | release checklist, privacy, support, and communications |
 | 11 | replica-deploy | Pending | verified Windows build and distributable release artifact |
@@ -148,3 +148,21 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Key findings: snapshot-only screen perception; separate local STT/TTS rather than streaming voice; descriptive-only UIA outline; coordinate-based input; no conversational mid-task replanning or visual annotation; heuristic sensitive-intent detection; no per-action policy revalidation at executor boundary; unbounded pre-upload screenshot size; non-atomic settings persistence; no signed installer or automatic update lifecycle.
 - The report clearly separates implemented, partial, missing and external-gated capabilities and does not claim proprietary parity.
 - Stage 7 is in progress until the analysis has been cross-checked against the complete current default-branch source and the tracker/docs links are verified by CI. No new product feature implementation is claimed in this stage.
+
+
+## Stage 7 exit — capability gap analysis
+
+- Stage 7 is complete as a source-backed product capability analysis and prioritization stage. The 15 physical Windows manual tests remain a separate external release gate; they do not prevent completing the analysis stage and are not represented as passed.
+- Added `docs/CAPABILITY_GAP_ANALYSIS.md` covering implemented/partial/missing/external-gated capabilities, P0/P1/P2 priorities, cross-cutting engineering findings, acceptance criteria and a dependency-aware remediation order.
+- Inspected the current WPF shell, model gateway/planner, safety policy, screen capture, UIA outline, input execution and monitoring, voice services, settings, publish script, README and CI workflow.
+- Windows Actions runs #106, #107 and #108 completed successfully for the analysis, tracker and README commits.
+  - #106: https://github.com/Srujan3208/aster-desktop/actions/runs/49957409783
+  - #107: https://github.com/Srujan3208/aster-desktop/actions/runs/49957429621
+  - #108: https://github.com/Srujan3208/aster-desktop/actions/runs/49957445238
+- The report explicitly avoids claims of proprietary feature parity, product readiness or interactive acceptance.
+
+## Stage 8 implementation log — entrepreneur strategy
+
+- Stage 8 starts with a business plan designed for an independent Windows-first product and a lean solo/small-team launch.
+- The strategy must validate a narrow, safe user problem before monetization, keep provider/API usage costs transparent, avoid promising unattended control, and make the local-first privacy posture a differentiator.
+- Detailed market segmentation, positioning, pricing hypotheses, distribution, support boundaries, validation experiments and go/no-go metrics are recorded in `docs/GO_TO_MARKET.md`.
