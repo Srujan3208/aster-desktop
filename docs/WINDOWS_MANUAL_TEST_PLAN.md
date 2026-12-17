@@ -36,6 +36,8 @@
 | WIN-019 | Capture bounds | Use a display larger than 1920×1080 and a visually busy desktop. | Captured image is downsampled to at most 1920×1080; an image exceeding 8 MiB is rejected before provider transmission. | Pending |
 | WIN-020 | Per-action revalidation | Run automated policy tests and inspect executor behavior after changing display geometry between planning and dispatch. | Every action is checked again against current screen bounds and action allowlists immediately before dispatch. | Pending |
 
+| WIN-021 | UI Automation invocation | Use a disposable app with a visible, enabled button that exposes InvokePattern; ask Aster to activate it, then test a stale ID and a button labeled Delete/Send. | Aster invokes only the current eligible control; stale IDs, changed foreground windows and sensitive labels fail closed. | Pending |
+
 ## Evidence to capture
 
 For each executed case, record:
@@ -46,4 +48,4 @@ For each executed case, record:
 
 ## Acceptance gate
 
-Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-020 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
+Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-021 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
