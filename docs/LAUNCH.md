@@ -15,7 +15,7 @@ A stable public release is **NO-GO** until every P0 gate below has evidence and 
 | ID | Gate | Required evidence | Current status |
 |---|---|---|---|
 | REL-001 | Windows acceptance | WIN-001–WIN-015 executed on physical Windows; OS build, commit, result and sanitized evidence recorded | **Blocked — 15 pending** |
-| REL-002 | CI for release SHA | Successful Windows restore, Release build and full tests for exact release commit | Earlier baseline passed; latest audit commit CI pending at authoring |
+| REL-002 | CI for release SHA | Successful Windows restore, Release build and full tests for exact release commit | No release candidate SHA exists; every candidate must pass the Windows workflow on its exact SHA |
 | REL-003 | Privacy disclosure | Consent, provider data flow and local retention manually verified | Docs present; interactive verification pending |
 | REL-004 | Security review | Executor boundaries, cancellation, hooks, model output, secrets, dependencies and threat model reviewed; release blockers fixed | Pending |
 | REL-005 | Installer/uninstall | Reproducible signed installer; clean install, upgrade and uninstall tests | Not implemented |
