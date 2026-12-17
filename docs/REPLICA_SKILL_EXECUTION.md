@@ -368,3 +368,17 @@ The original 11-stage replica-skill methodology remains complete as a research/d
 - Automated unit tests cover semantic version selection and checksum parsing/rejection.
 - Windows CI must confirm that the updater compiles against .NET Framework 4.8.1, tests pass, installer compiles, and the release action publishes the exact four assets.
 - WIN-026 through WIN-031 require a real installed Windows app and controlled release test; they remain Pending until executed on an interactive Windows machine.
+
+
+### Successful end-to-end OTA release verification — 2026-12-17
+
+- Latest source commit: `f1e3ea19e384c056b25f6c02788104b28098f247`.
+- Windows Actions run #241 completed successfully: Release build, **52/52 tests passed**, Inno Setup installer compilation, GitHub Release publication and Actions artifact upload.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49968085985
+- Published release: `v0.1.0.241` (preview prerelease).
+  - Release page: https://github.com/Srujan3208/aster-desktop/releases/tag/v0.1.0.241
+  - Assets verified in GitHub release metadata: `Aster-Setup.exe`, `Aster-Setup.exe.sha256`, `AsterDesktop-windows-net481.zip`, `AsterDesktop-windows-net481.zip.sha256`.
+- Installer SHA-256: `af5ae0f79a46971b52065279c9e7a9d7c67edebf2a768e3fc9056b7c07424aad` (matches the uploaded release asset digest).
+- Actions artifact: `AsterDesktop-Windows-Installer`, ID `17077436997`, 2,526,230 bytes, expires 31 December 2026.
+- The current installer is OTA-enabled. Users on an earlier pre-updater build must install this version once; subsequent main-branch releases are discovered and downloaded automatically by the installed app.
+- Interactive update/rollback tests WIN-026–WIN-031 and physical desktop acceptance WIN-001–WIN-031 remain external device checks. No physical Windows test result is claimed.
