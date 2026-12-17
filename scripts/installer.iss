@@ -1,5 +1,7 @@
 #define MyAppName "Aster Desktop"
-#define MyAppVersion "0.1.0"
+#ifndef MyAppVersion
+  #define MyAppVersion "0.1.0.0"
+#endif
 #define MyAppExeName "Aster.Desktop.exe"
 #define PublishDir "..\artifacts\publish\windows-net481"
 [Setup]
@@ -19,8 +21,8 @@ PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64
 UninstallDisplayIcon={app}\{#MyAppExeName}
 CloseApplications=yes
-RestartApplications=no
-VersionInfoVersion=0.1.0.0
+RestartApplications=yes
+VersionInfoVersion={#MyAppVersion}
 VersionInfoProductName=Aster Desktop
 VersionInfoCompany=Aster Desktop
 [Languages]
