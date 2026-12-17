@@ -4,14 +4,14 @@
 
 ## Data processed
 - **Task instruction:** text entered by the user or transcript from optional, user-started Windows speech recognition.
-- **Screen image:** one still screenshot of the primary display when the user chooses Capture & plan and accepts the consent prompt.
+- **Screen image:** the initial still screenshot after the user chooses Capture & plan and accepts consent; if autonomous execution is approved, additional still screenshots are captured at verification checkpoints (up to 12 cycles or 15 minutes). No continuous video stream is implemented.
 - **Accessibility context:** bounded, read-only names of foreground UI elements. Password, edit and document subtrees are excluded; the current collector does not read ValuePattern/TextPattern content.
 - **Model response:** structured action-plan data returned by the configured endpoint.
-- **Execution:** supported, validated actions shown for review and explicitly approved.
+- **Execution:** the initial action batch is shown for review and the user explicitly approves the task. Subsequent batches are generated from fresh still observations and locally revalidated before execution under the same task-level approval.
 - **Local history:** bounded lifecycle/execution metadata; excludes prompts, screenshots, model responses, action text and credentials.
 
 ## Data transmission
-The instruction, screenshot and bounded accessibility outline are sent over HTTPS to the model endpoint configured by the user after explicit capture consent. HTTP is permitted only for loopback development endpoints. This MVP has no Aster-hosted backend, account service, database, telemetry service or credential relay.
+The task instruction, still screenshot and bounded accessibility outline are sent over HTTPS to the model endpoint configured by the user after explicit capture consent. When the user approves autonomous execution, Aster sends further still screenshots and task-continuation context at each verification checkpoint until the task completes, the user stops it, a safe continuation is unavailable, or the 12-cycle/15-minute limit is reached. A new spoken instruction during an active voice session interrupts the current batch and is sent with the next screen observation for replanning. HTTP is permitted only for loopback development endpoints. This MVP has no Aster-hosted backend, account service, database, telemetry service or credential relay.
 
 The configured provider processes requests under its own terms, retention settings, regional processing and policies. Aster cannot control or guarantee provider-side retention, training use, access, deletion or location. Review the provider's current terms before sending screen content.
 
@@ -23,12 +23,14 @@ The configured provider processes requests under its own terms, retention settin
 - Protect the Windows account and device.
 
 ## Voice
-Speech recognition is optional and user-started with Windows speech APIs. Speech synthesis is local Windows text-to-speech and user-triggered. The implementation is not continuous microphone monitoring or full-duplex streaming voice.
+Speech recognition is optional and user-started with Windows speech APIs. While an approved task is running, recognized speech is interpreted as a redirection instruction; exact stop/cancel/abort phrases cancel execution. Start Voice before running a task to enable hands-free redirection. Speech synthesis is local Windows text-to-speech and user-triggered. This is not continuous model-audio streaming or full-duplex voice conversation.
 
 ## User controls and safety
 - Decline screen consent to prevent capture/provider transmission for that request.
-- Inspect every proposed plan; decline unclear or inappropriate steps.
-- Stop execution with the Stop control or Ctrl+Alt+Pause.
+- Review the initial action batch and approve the complete bounded autonomous task before it begins. Follow-up batches are automatically executed only after local policy validation.
+- Stop execution with the Stop control, Ctrl+Alt+Pause, or a spoken stop command while Voice is active. A new spoken instruction redirects the task; physical keyboard/mouse input yields control to the user.
+- Aster revalidates every action immediately before dispatch and enforces a five-minute maximum for each action batch. The whole autonomous task is limited to 12 batches or 15 minutes.
+- Sensitive-intent filtering is heuristic defense-in-depth, not a guarantee that all sensitive or consequential actions can be recognized. Do not use the preview for credentials, payments, destructive actions or message submission.
 - Physical keyboard/mouse input is monitored during approved execution to support takeover; low-level hooks may not cover secure desktops or every elevated session.
 - Do not use the preview for passwords, OTPs, payments, financial transfers, sending messages, destructive operations or security changes. Do not submit secrets or sensitive information.
 
