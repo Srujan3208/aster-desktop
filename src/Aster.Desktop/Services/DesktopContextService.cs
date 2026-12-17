@@ -149,8 +149,8 @@ public sealed class DesktopContextService
             var current = focused.Current;
             if (current.ProcessId != _snapshotProcessId)
                 throw new InvalidOperationException("The focused control is outside the observed target application.");
-            if (current.IsPassword)
-                throw new InvalidOperationException("Text entry into password controls is blocked.");
+            if (current.IsPassword || ContainsSensitiveControlName(current.Name ?? string.Empty))
+                throw new InvalidOperationException("Text entry into password or sensitive controls is blocked.");
         }
         catch (ElementNotAvailableException)
         {
@@ -201,7 +201,7 @@ public sealed class DesktopContextService
 
     private static bool ContainsSensitiveControlName(string name)
     {
-        string[] blockedTerms = { "delete", "remove", "send", "submit", "pay", "purchase", "transfer", "password", "security", "confirm" };
+        string[] blockedTerms = { "delete", "remove", "send", "submit", "pay", "payment", "purchase", "transfer", "password", "security", "confirm", "otp", "verification", "credit card", "cvv", "bank account" };
         return blockedTerms.Any(term => name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
     }
 }
