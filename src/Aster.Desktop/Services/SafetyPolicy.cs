@@ -83,9 +83,9 @@ public static class SafetyPolicy
 
     private static bool IsValidElementId(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value!.Length < 2 || value.Length > 3 || value[0] != 'e')
-            return false;
-        return int.TryParse(value!.Substring(1), out var index) && index >= 1 && index <= 60;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        if (value.Length < 2 || value.Length > 3 || value[0] != 'e') return false;
+        return int.TryParse(value.Substring(1), out var index) && index >= 1 && index <= 60;
     }
 
     public static bool ContainsSensitiveIntent(string text) =>
