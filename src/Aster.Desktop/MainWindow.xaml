@@ -9,7 +9,15 @@
    <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top">
      <StackPanel Orientation="Horizontal" Margin="2,8,0,28">
-      <Border Width="34" Height="34" CornerRadius="11" Background="#B7F36B"><TextBlock Text="A" Foreground="#101216" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <Border Width="34" Height="34" CornerRadius="11" Background="#101216" BorderBrush="#2A323D" BorderThickness="1">
+       <Viewbox Stretch="Uniform" Margin="5">
+        <Canvas Width="128" Height="128">
+         <Path Fill="#B7F36B" Data="M64,18 L75,53 L110,64 L75,75 L64,110 L53,75 L18,64 L53,53 Z"/>
+         <Ellipse Canvas.Left="54" Canvas.Top="54" Width="20" Height="20" Fill="#101216"/>
+         <Ellipse Canvas.Left="60" Canvas.Top="60" Width="8" Height="8" Fill="#F4F6F8"/>
+        </Canvas>
+       </Viewbox>
+      </Border>
       <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"><TextBlock Text="ASTER" FontSize="14" FontWeight="Bold"/><TextBlock Text="DESKTOP ASSISTANT" FontSize="9" Foreground="#929BA8"/></StackPanel>
      </StackPanel>
      <Button Content="+  New session" AutomationProperties.Name="Start a new session" ToolTip="Clear the current session without changing settings" HorizontalContentAlignment="Left" Background="#26313D" Click="NewSession_Click"/>
