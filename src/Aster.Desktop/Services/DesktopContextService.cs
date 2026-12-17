@@ -127,8 +127,8 @@ public sealed class DesktopContextService
         if (unchecked((int)targetProcessId) != _snapshotProcessId)
             throw new InvalidOperationException("The observed window handle no longer belongs to the captured application.");
         if (GetForegroundWindow() == _snapshotForegroundHandle) return;
-        if (!SetForegroundWindow(_snapshotForegroundHandle) ||
-            GetForegroundWindow() != _snapshotForegroundHandle)
+        _ = SetForegroundWindow(_snapshotForegroundHandle);
+        if (GetForegroundWindow() != _snapshotForegroundHandle)
             throw new InvalidOperationException("Windows could not activate the observed target application. No action was sent.");
     }
 
