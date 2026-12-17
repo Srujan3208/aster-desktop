@@ -224,8 +224,8 @@ public partial class MainWindow : Window
                     var redirectedGoal = _pendingRedirect;
                     if (string.IsNullOrWhiteSpace(redirectedGoal))
                         throw new OperationCanceledException("Voice redirection did not contain a usable instruction.");
-                    _activeTaskGoal = redirectedGoal;
-                    PromptBox.Text = redirectedGoal;
+                    _activeTaskGoal = redirectedGoal!;
+                    PromptBox.Text = redirectedGoal!;
                     _redirectRequested = false;
                     _pendingRedirect = null;
                     completedActions.Clear();
