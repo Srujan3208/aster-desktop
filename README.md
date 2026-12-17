@@ -25,6 +25,17 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 
 The current implementation is an early Windows foundation, not feature parity with any other product. It does not yet provide continuous live audio/video streaming, low-latency streaming inference, robust UI Automation element targeting, screen overlay annotations/drawing, interruption-driven mid-task replanning, multi-monitor capture, streaming provider transports and multi-provider adapters, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These are tracked as required product work, not represented as completed features.
 
+## Download and install (Windows)
+
+**[Download the latest Aster Desktop Windows installer](https://github.com/Srujan3208/aster-desktop/actions/runs/49961943758)**
+
+1. Open the workflow run linked above and scroll to **Artifacts**.
+2. Download **AsterDesktop-Windows-Installer** and extract the downloaded ZIP.
+3. Double-click **Aster-Setup.exe** and follow the setup wizard.
+4. Choose whether to create a desktop shortcut, finish setup, then launch **Aster Desktop** from the Start Menu or desktop shortcut.
+
+The installer is built for Windows x64 and installs the app under **Program Files\Aster Desktop**. It creates a Start Menu shortcut and an uninstall entry. Windows may show a SmartScreen/unknown-publisher warning because this installer is currently unsigned. The installer checks for **.NET Framework 4.8.1** and provides a link if it is missing. The GitHub Actions artifact is retained until **31 December 2026**; download it before it expires.
+
 ## Requirements
 
 - Windows 10 1903+ or Windows 11.
