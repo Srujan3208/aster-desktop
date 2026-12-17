@@ -328,3 +328,12 @@ The original 11-stage replica-skill methodology remains complete as a research/d
   - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49966062666
 - Installer artifact `AsterDesktop-Windows-Installer`, ID `17075178871`, size 2,511,480 bytes, expires 31 December 2026. Archive SHA-256 digest: `46834aa705821f6b9d4b7c1a0dab7adfc5a1eaa051b74b7ed1afdb1e56e649ea`.
 - Follow-up commits #197 and #198 include a type-safe SendInput count comparison and additional sensitive control labels; #197 passed and #198 was still running when this section was written.
+
+
+## Latest verified Windows installer
+
+- Windows Actions run #198 for commit `39f5d162e755c0177188b59eb308e3ce2a66bd43` completed successfully after the SendInput count fix and expanded sensitive UIA control guards.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49966161381
+- Latest installer artifact: `AsterDesktop-Windows-Installer`, ID `17076855846`, size 2,511,662 bytes, expires 31 December 2026. Archive SHA-256 digest: `6cf471bf15dc97b5dc4c99f5838a8f3d6fa1df549d016414d62251853b826cc5`.
+- README download instructions now point to run #198.
+- This is still an unsigned preview installer. Physical Windows manual acceptance remains outstanding.
