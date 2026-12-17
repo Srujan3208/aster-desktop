@@ -66,7 +66,7 @@ Run on Windows with the .NET SDK and .NET Framework 4.8.1 targeting pack:
 ./scripts/publish.ps1 -Configuration Release
 ```
 
-The script creates a versioned installer, developer ZIP and SHA-256 checksums. CI publishes the installer assets as a versioned GitHub prerelease for the in-app updater. This is a framework-dependent preview package; .NET Framework 4.8.1 must be installed. The installer is currently unsigned. Installed copies check at startup and every six hours while idle, download updates in the background, ask before restarting, and run the in-place installer with Windows elevation. Users do not need to download a new EXE manually for subsequent releases. See [Windows deployment and OTA updates](docs/DEPLOYMENT.md).
+The script creates a versioned installer, developer ZIP and SHA-256 checksums. CI publishes the installer assets as a versioned GitHub prerelease for the in-app updater. This is a framework-dependent preview package; .NET Framework 4.8.1 must be installed. The installer is currently unsigned. Installed copies check at startup and every six hours when no autonomous task is running, download updates in the background, ask before restarting, and run the in-place installer with Windows elevation. Users do not need to download a new EXE manually for subsequent releases. See [Windows deployment and OTA updates](docs/DEPLOYMENT.md).
 
 ## Privacy and safety
 
