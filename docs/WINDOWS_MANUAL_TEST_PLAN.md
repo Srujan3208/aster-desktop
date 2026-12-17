@@ -19,16 +19,22 @@
 | WIN-003 | Endpoint policy | Try a remote HTTP endpoint, URI user-info, query string and fragment; then try HTTPS and loopback HTTP. | Unsafe endpoints are rejected; HTTPS and loopback development endpoint are accepted. | Pending |
 | WIN-004 | Screen consent decline | Enter a harmless task and decline the screen-sharing prompt. | No screenshot preview, provider request or accessibility outline collection occurs; app returns to ready state. | Pending |
 | WIN-005 | Screen consent accept | Repeat and accept using a harmless test window. | One still image is previewed and sent only to the configured provider; disclosure describes image and bounded accessibility labels. | Pending |
-| WIN-006 | Plan review | Ask for a harmless task in a disposable window. | Proposed actions are displayed for review; no input occurs before explicit approval. | Pending |
+| WIN-006 | Task-level approval | Ask for a harmless multi-step task in a disposable window. | Initial actions are displayed; the approval dialog explains the bounded autonomous loop and no input occurs before approval. | Pending |
 | WIN-007 | Decline plan | Decline the action approval dialog. | No desktop input is injected and app returns to ready state. | Pending |
-| WIN-008 | Safe execution | Approve a harmless action sequence in the disposable window. | Only the validated allowlisted actions execute; completion is reported. | Pending |
+| WIN-008 | Autonomous execution | Approve a harmless multi-step task in the disposable window. | Aster executes safe batches, captures a fresh still at checkpoints, replans and stops only when completion is reported, a blocker occurs or a task limit is reached. | Pending |
 | WIN-009 | Emergency stop | Start an approved harmless sequence with a visible wait, then press Ctrl+Alt+Pause. | Cancellation is immediate; no subsequent planned action runs. | Pending |
 | WIN-010 | Physical takeover | Start a harmless sequence, then move the mouse or press a physical key. | The plan is cancelled and control returns to the user. Agent-injected events must not trigger false takeover. | Pending |
-| WIN-011 | Voice input | Start Voice, speak a harmless phrase, then stop recognition. | Recognition runs only while user-started; transcript enters the prompt; stopping ends recognition. | Pending |
+| WIN-011 | Voice input and redirection | Start Voice before a harmless autonomous task; while it runs, speak a different harmless instruction. | The active batch is cancelled, Aster observes the current screen and replans against the new instruction; no further action from the old batch runs. | Pending |
 | WIN-012 | Voice output | Request a response and use Speak, then Stop. | Speech starts only on user action and stops on command. | Pending |
 | WIN-013 | Local activity history | Complete, decline and stop safe test plans; open Activity History. | Metadata events appear; prompts, screenshots, model output, action text and credentials are absent. | Pending |
 | WIN-014 | Provider failure | Use an invalid model identifier or a test endpoint returning HTTP 429/500. | Planning fails closed; status-only error is shown; no plan is executed; provider response body is not echoed. | Pending |
 | WIN-015 | App shutdown | Close the app during idle and after cancelling a harmless run. | Voice engines, input hooks, hotkey and gateway resources are released; no orphan automation continues. | Pending |
+
+| WIN-016 | Voice stop | Start Voice before a harmless autonomous task, then say “stop” while it runs. | Current execution is cancelled and no later planned action is dispatched. | Pending |
+| WIN-017 | Autonomous task completion | Approve a task that requires multiple harmless batches. | Aster captures verification stills between batches and reports completion only when the planner returns `isComplete=true`; empty actions without completion are reported as blocked. | Pending |
+| WIN-018 | Autonomous task limits | Use a test provider that continually returns safe continuation actions. | Aster stops after 12 batches or 15 minutes and clearly reports that the task may be partial. | Pending |
+| WIN-019 | Capture bounds | Use a display larger than 1920×1080 and a visually busy desktop. | Captured image is downsampled to at most 1920×1080; an image exceeding 8 MiB is rejected before provider transmission. | Pending |
+| WIN-020 | Per-action revalidation | Run automated policy tests and inspect executor behavior after changing display geometry between planning and dispatch. | Every action is checked again against current screen bounds and action allowlists immediately before dispatch. | Pending |
 
 ## Evidence to capture
 
@@ -40,4 +46,4 @@ For each executed case, record:
 
 ## Acceptance gate
 
-Stage 6 cannot claim full Windows manual verification until all applicable cases have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
+Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-020 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
