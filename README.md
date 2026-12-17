@@ -24,7 +24,8 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 - Restricted click, Unicode text injection, keyboard shortcuts and wait actions using Windows SendInput.
 - Voice redirection and spoken stop commands while a user-started voice session is active.
 - Stop button, physical keyboard/mouse takeover and global emergency stop: `Ctrl + Alt + Pause`.
-- Screen capture downsampling to at most 1920×1080 and an 8 MiB PNG payload ceiling.
+- Screen capture downsampling to at most 1920×1080 and an 8 MiB PNG payload ceiling, with screenshot-to-display coordinate mapping for high-DPI displays.
+- Aster hides its workspace during capture and reactivates the observed target window before sending input, so it does not click or type into its own UI.
 - Atomic settings-file replacement to avoid truncated configuration writes.
 - Bounded local activity history that excludes prompts, screenshots, model responses, action text and credentials.
 
