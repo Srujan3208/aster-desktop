@@ -10,7 +10,7 @@ namespace Aster.Desktop.Services;
 
 public sealed class AvailableUpdate
 {
-    public Version Version { get; init; } = new Version(0, 0);
+    public Version Version { get; set; } = new Version(0, 0);
     public string InstallerPath { get; init; } = string.Empty;
     public string TagName { get; init; } = string.Empty;
 }
