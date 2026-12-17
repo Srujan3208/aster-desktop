@@ -72,7 +72,7 @@ public sealed class UserInputMonitor : IDisposable
 
     public void Start()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_disposed) throw new ObjectDisposedException(nameof(UserInputMonitor));
         if (_keyboardHook != IntPtr.Zero || _mouseHook != IntPtr.Zero)
             throw new InvalidOperationException("Input monitoring is already active.");
 
