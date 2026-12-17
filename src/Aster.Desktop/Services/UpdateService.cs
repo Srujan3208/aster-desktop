@@ -228,7 +228,7 @@ public sealed class UpdateService
         var startInfo = new ProcessStartInfo
         {
             FileName = update.InstallerPath,
-            Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS",
+            Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /ASTERUPDATE=1",
             WorkingDirectory = Path.GetDirectoryName(update.InstallerPath)!,
             UseShellExecute = true,
             Verb = "runas"
