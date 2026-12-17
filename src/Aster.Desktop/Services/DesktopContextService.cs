@@ -141,7 +141,12 @@ public sealed class DesktopContextService
         try
         {
             var focused = AutomationElement.FocusedElement;
-            if (focused != null && focused.Current.IsPassword)
+            if (focused == null)
+                throw new InvalidOperationException("The focused control could not be verified. Text entry was blocked.");
+            var current = focused.Current;
+            if (current.ProcessId != _snapshotProcessId)
+                throw new InvalidOperationException("The focused control is outside the observed target application.");
+            if (current.IsPassword)
                 throw new InvalidOperationException("Text entry into password controls is blocked.");
         }
         catch (ElementNotAvailableException)
