@@ -8,7 +8,7 @@ The installer requires .NET Framework 4.8.1. It checks for that prerequisite and
 
 ## CI artifact
 
-The Windows workflow assigns a monotonically increasing four-part version (0.1.0.<run number>), restores and builds Release, runs automated tests, compiles the Inno Setup installer, and publishes a versioned GitHub prerelease on pushes to main and manual dispatches. Each release contains Aster-Setup.exe, its SHA-256 checksum, and the developer ZIP/checksum. Pull requests run build/tests but do not publish releases. Actions artifacts are retained for 14 days; GitHub Release assets remain attached to their release.
+The Windows workflow assigns a monotonically increasing four-part version (0.1.0.<run number>), restores and builds Release, runs automated tests, compiles the Inno Setup installer, runs a Windows install → same-path upgrade → uninstall smoke test, and publishes a versioned GitHub prerelease on pushes to main and manual dispatches. Each release contains Aster-Setup.exe, its SHA-256 checksum, and the developer ZIP/checksum. Pull requests run build/tests but do not publish releases. Actions artifacts are retained for 14 days; GitHub Release assets remain attached to their release.
 
 Verify the SHA-256 checksum before running the first installer. The installer is currently unsigned, so Windows SmartScreen/UAC may display an unknown-publisher warning. SHA-256 detects corruption or an asset mismatch; it is not a substitute for Authenticode publisher identity. Do not bypass warnings unless you have verified the GitHub repository and checksum.
 
@@ -20,6 +20,8 @@ Requires the .NET SDK, .NET Framework 4.8.1 targeting pack, and Inno Setup 6.
 choco install innosetup --yes
 ./scripts/publish.ps1 -Configuration Release
 \`\`\`
+
+**One-time bootstrap for existing users:** an older Aster executable cannot contain code that was not shipped with it. Install the current OTA-enabled release once over the existing installation. Subsequent versions are discovered and downloaded by the app itself; users do not repeat the manual installer download.
 
 ## Over-the-air updates
 
