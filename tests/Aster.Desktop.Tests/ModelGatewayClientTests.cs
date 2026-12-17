@@ -69,6 +69,31 @@ public sealed class ModelGatewayClientTests
         Assert.Contains("2 MB", error.Message);
     }
 
+    [Theory]
+    [InlineData("https://user:password@provider.example/v1")]
+    [InlineData("https://provider.example/v1?api_key=secret")]
+    [InlineData("https://provider.example/v1#fragment")]
+    public async Task RejectsEndpointsContainingUserInfoQueryOrFragment(string endpoint)
+    {
+        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        using var client = new ModelGatewayClient(new HttpClient(handler));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.CompleteAsync(endpoint, "key", "{}", CancellationToken.None));
+        Assert.Equal(0, handler.CallCount);
+    }
+
+    [Fact]
+    public async Task HonorsCancellationBeforeSendingRequest()
+    {
+        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        using var client = new ModelGatewayClient(new HttpClient(handler));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.CompleteAsync("https://provider.example/v1", "key", "{}", cancellation.Token));
+        Assert.Equal(0, handler.CallCount);
+    }
+
     private sealed class RecordingHandler : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, HttpResponseMessage> _response;
