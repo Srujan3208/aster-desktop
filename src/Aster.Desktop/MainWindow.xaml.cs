@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private readonly VoiceInputService _voice = new();
     private readonly VoiceOutputService _voiceOutput = new();
     private readonly SessionHistoryService _history = new();
+    private readonly UpdateService _updates = new();
     private string _lastResponse = string.Empty;
     private AutomationPlan? _plan;
     private CancellationTokenSource? _cts;
@@ -75,7 +76,11 @@ public partial class MainWindow : Window
             SetStatus(status);
             StopSpeechButton.IsEnabled = status.StartsWith("Speaking", StringComparison.OrdinalIgnoreCase);
         });
-        Loaded += (_, _) => RegisterStopHotKey();
+        Loaded += async (_, _) =>
+        {
+            RegisterStopHotKey();
+            await CheckForUpdatesAsync();
+        };
         Closed += (_, _) =>
         {
             _history.Record("Application", "Aster Desktop closed");
@@ -85,6 +90,49 @@ public partial class MainWindow : Window
             _cts?.Cancel();
             UnregisterHotKey(new WindowInteropHelper(this).Handle, HotKeyId);
         };
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        if (!_updates.IsInstalled) return;
+
+        try
+        {
+            SetStatus("Checking for updates…");
+            var update = await _updates.CheckAndDownloadAsync();
+            if (update is null)
+            {
+                SetStatus("Ready");
+                return;
+            }
+
+            var answer = MessageBox.Show(this,
+                $"Aster Desktop {update.Version} is available and has been downloaded. " +
+                "Install it now? Aster will close, update itself, and restart automatically.",
+                "Aster Desktop update", MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.Yes);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                SetStatus("Update downloaded — installation deferred");
+                _history.Record("Update deferred", $"Version {update.Version} was downloaded; installation was deferred");
+                return;
+            }
+
+            _history.Record("Update started", $"Starting verified installer for version {update.Version}");
+            SetStatus($"Installing Aster Desktop {update.Version}…");
+            using var installer = _updates.StartInstaller(update);
+            Application.Current.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            _history.Record("Update cancelled", "The user declined the Windows elevation request");
+            SetStatus("Update cancelled");
+        }
+        catch (Exception ex)
+        {
+            _history.Record("Update failed", ex.GetType().Name);
+            SetStatus("Update check unavailable — continuing with current version");
+        }
     }
 
     private void RegisterStopHotKey()
@@ -121,7 +169,7 @@ public partial class MainWindow : Window
         }
 
         var consent = MessageBox.Show(this,
-            "Aster will capture one still image of your primary display and read a limited accessibility outline of the foreground window (control labels only; it does not read text-field contents or password fields). The image, your instruction and that outline will be sent to the model provider configured in Settings. The provider's own data-retention policy applies. No continuous screen recording is used. Continue?",
+            "Aster will capture a still image of your primary display and read a limited accessibility outline of the foreground window (control labels only; it does not read text-field contents or password fields). The image, your instruction and that outline will be sent to the model provider configured in Settings. The provider's own data-retention policy applies. If you approve autonomous execution, Aster will capture additional still images at verification checkpoints (up to 12 batches or 15 minutes). No continuous video recording is used. Continue?",
             "Screen sharing consent", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (consent != MessageBoxResult.Yes)
         {
@@ -140,7 +188,7 @@ public partial class MainWindow : Window
             var accessibilityOutline = observation.AccessibilityOutline;
             var screenshot = observation.Screenshot;
             ShowPreview(screenshot);
-            CaptureMeta.Text = DateTime.Now.ToString("t") + " • one-time capture";
+            CaptureMeta.Text = DateTime.Now.ToString("t") + " • initial consented capture";
             SetStatus("Planning…");
             _cts = new CancellationTokenSource();
             _plan = await _planner.CreatePlanAsync(config.BaseUrl, config.Model, _settings.GetApiKey(),
