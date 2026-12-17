@@ -11,11 +11,43 @@ public sealed class ScreenCaptureService
     private const int MaxCaptureWidth = 1920;
     private const int MaxCaptureHeight = 1080;
     private const int MaxPngBytes = 8 * 1024 * 1024;
+    private int _lastScreenWidth;
+    private int _lastScreenHeight;
+    private int _lastCaptureWidth;
+    private int _lastCaptureHeight;
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
 
     public (int Width, int Height) GetPrimaryScreenSize() => (GetSystemMetrics(0), GetSystemMetrics(1));
+
+    public (int Width, int Height) GetLastCaptureSize()
+    {
+        if (_lastCaptureWidth <= 0 || _lastCaptureHeight <= 0)
+            throw new InvalidOperationException("No screen capture is available for coordinate mapping.");
+        return (_lastCaptureWidth, _lastCaptureHeight);
+    }
+
+    public (int X, int Y) MapCapturePointToScreen(int x, int y, int currentScreenWidth, int currentScreenHeight)
+    {
+        if (_lastCaptureWidth <= 0 || _lastCaptureHeight <= 0 ||
+            _lastScreenWidth <= 0 || _lastScreenHeight <= 0)
+            throw new InvalidOperationException("No screen capture is available for coordinate mapping.");
+        if (currentScreenWidth != _lastScreenWidth || currentScreenHeight != _lastScreenHeight)
+            throw new InvalidOperationException("Display dimensions changed after planning. Capture the screen again.");
+        return ScaleCapturePoint(x, y, _lastCaptureWidth, _lastCaptureHeight, _lastScreenWidth, _lastScreenHeight);
+    }
+
+    public static (int X, int Y) ScaleCapturePoint(
+        int x, int y, int captureWidth, int captureHeight, int screenWidth, int screenHeight)
+    {
+        if (captureWidth <= 0 || captureHeight <= 0 || screenWidth <= 0 || screenHeight <= 0 ||
+            x < 0 || y < 0 || x >= captureWidth || y >= captureHeight)
+            throw new ArgumentOutOfRangeException(nameof(x), "Capture coordinates or dimensions are invalid.");
+        var mappedX = (int)Math.Round((double)x * screenWidth / captureWidth);
+        var mappedY = (int)Math.Round((double)y * screenHeight / captureHeight);
+        return (Math.Min(screenWidth - 1, mappedX), Math.Min(screenHeight - 1, mappedY));
+    }
 
     public Task<byte[]> CapturePrimaryScreenAsync(CancellationToken token = default)
     {
@@ -48,6 +80,11 @@ public sealed class ScreenCaptureService
         token.ThrowIfCancellationRequested();
         if (output.Length > MaxPngBytes)
             throw new InvalidOperationException("The screen image is too large to send safely. Reduce display resolution or close visually busy windows and try again.");
+
+        _lastScreenWidth = width;
+        _lastScreenHeight = height;
+        _lastCaptureWidth = outputWidth;
+        _lastCaptureHeight = outputHeight;
         return Task.FromResult(output.ToArray());
     }
 }
