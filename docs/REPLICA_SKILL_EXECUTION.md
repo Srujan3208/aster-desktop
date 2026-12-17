@@ -382,3 +382,15 @@ The original 11-stage replica-skill methodology remains complete as a research/d
 - Actions artifact: `AsterDesktop-Windows-Installer`, ID `17077436997`, 2,526,230 bytes, expires 31 December 2026.
 - The current installer is OTA-enabled. Users on an earlier pre-updater build must install this version once; subsequent main-branch releases are discovered and downloaded automatically by the installed app.
 - Interactive update/rollback tests WIN-026–WIN-031 and physical desktop acceptance WIN-001–WIN-031 remain external device checks. No physical Windows test result is claimed.
+
+
+### Latest OTA release and installer lifecycle smoke test
+
+- Windows Actions run #246 for commit `fcc219e89f51f9e42d586cb30c98b9b506a1e080` completed successfully.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49968496770
+  - Release build passed; **52/52 tests passed**; Inno installer compiled; Windows smoke test successfully installed Aster, performed a same-path in-place upgrade, verified the uninstall registry InstallLocation/version, and uninstalled it; the OTA release was published.
+- Current OTA-enabled release at verification: `v0.1.0.246`.
+  - Release: https://github.com/Srujan3208/aster-desktop/releases/tag/v0.1.0.246
+  - Installer SHA-256: `397cf10857864809fc1ace249b99fcd57393ffeaae73ecb1e5c79f70e49249ee`.
+  - Actions artifact ID `17075799634`, expires 31 December 2026.
+- This smoke test validates the installer lifecycle on a hosted Windows runner. It does not replace the interactive microphone/screen/provider tests on the user's Windows machine.
