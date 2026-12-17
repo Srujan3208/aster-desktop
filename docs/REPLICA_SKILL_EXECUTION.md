@@ -103,3 +103,5 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Refactored `ModelPlannerService` to use the gateway and validate the expected Chat Completions response structure before parsing an action plan.
 - Commits: `090debb` (gateway transport), `99e52e1` (planner integration).
 - Windows CI for these Stage 5 changes is pending and must be checked before treating the new gateway as build-verified.
+
+- Added injectable HTTP transport and focused gateway tests for rejecting non-loopback HTTP, suppressing provider error bodies, and sending the configured bearer credential to the expected endpoint. Commit: `88be1b0` (injectable transport), `3c38111` (tests). Windows Actions run #80 is queued; this test addition is not yet verified by CI.
