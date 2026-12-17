@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Aster mark</title>
+  <desc id="desc">An original four-point lime spark with a central core on a rounded dark tile.</desc>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#101216"/>
+  <path d="M64 18 75 53 110 64 75 75 64 110 53 75 18 64 53 53Z" fill="#B7F36B"/>
+  <circle cx="64" cy="64" r="10" fill="#101216"/>
+  <circle cx="64" cy="64" r="4" fill="#F4F6F8"/>
+</svg>
