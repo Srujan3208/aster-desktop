@@ -41,7 +41,7 @@ public static class SafetyPolicy
                 case "type":
                     if (action.X is not null || action.Y is not null || action.Key is not null || action.Milliseconds is not null)
                         throw new InvalidOperationException("Type actions may contain only text.");
-                    if (string.IsNullOrWhiteSpace(action.Text) || action.Text.Length > 1000)
+                    if (string.IsNullOrWhiteSpace(action.Text) || action.Text!.Length > 1000)
                         throw new InvalidOperationException("Text must contain 1–1000 characters.");
                     if (ContainsSensitiveIntent(action.Text!))
                         throw new InvalidOperationException("Sensitive or high-impact text must be entered manually.");
