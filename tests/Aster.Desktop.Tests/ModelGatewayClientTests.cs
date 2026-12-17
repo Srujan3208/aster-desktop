@@ -26,7 +26,7 @@ public sealed class ModelGatewayClientTests
     public async Task ProviderErrorDoesNotExposeResponseBody()
     {
         const string secretEcho = "provider echoed sensitive prompt text";
-        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+        var handler = new RecordingHandler(_ => new HttpResponseMessage((HttpStatusCode)429)
         {
             Content = new StringContent(secretEcho)
         });
