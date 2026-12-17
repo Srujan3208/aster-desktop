@@ -62,4 +62,48 @@ public sealed class SafetyPolicyTests
         var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "press", Key = "WIN+R" }] };
         Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
     }
+    [Fact]
+    public void AcceptsApprovedKeyboardShortcutCaseInsensitively()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "press", Key = "ctrl+l" }] };
+        SafetyPolicy.Validate(plan, 1920, 1080);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(5001)]
+    public void RejectsWaitOutsideAllowedRange(int milliseconds)
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "wait", Milliseconds = milliseconds }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsTextLongerThanOneThousandCharacters()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "type", Text = new string('x', 1001) }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsPressActionWithUnexpectedTextField()
+    {
+        var plan = new AutomationPlan { Actions = [new AutomationAction { Type = "press", Key = "ENTER", Text = "unexpected" }] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsNullActionEntry()
+    {
+        var plan = new AutomationPlan { Actions = [null!] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsNullPlanMessage()
+    {
+        var plan = new AutomationPlan { Message = null!, Actions = [] };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.Validate(plan, 1920, 1080));
+    }
+
 }
