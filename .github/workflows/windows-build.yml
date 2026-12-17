@@ -38,6 +38,40 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: pwsh
         run: ./scripts/publish.ps1 -Configuration Release -Version "${{ steps.meta.outputs.version }}"
+      - name: Verify installer install, in-place upgrade and uninstall
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "artifacts/publish/Aster-Setup.exe").Path
+          $installRoot = Join-Path $env:ProgramFiles "Aster Desktop"
+          $application = Join-Path $installRoot "Aster.Desktop.exe"
+          $uninstallKey = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A4D1B0B8-8A0E-4E56-9A62-6D98E4A1F2C7}_is1"
+          $expectedVersion = "${{ steps.meta.outputs.version }}"
+
+          $firstInstall = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($firstInstall.ExitCode -ne 0) { throw "Initial installer exited with code $($firstInstall.ExitCode)" }
+          if (-not (Test-Path $application -PathType Leaf)) { throw "Installed Aster executable was not found." }
+
+          $entry = Get-ItemProperty -Path $uninstallKey -ErrorAction Stop
+          $registeredPath = [System.IO.Path]::GetFullPath([string]$entry.InstallLocation).TrimEnd('\')
+          $expectedPath = [System.IO.Path]::GetFullPath($installRoot).TrimEnd('\')
+          if ($registeredPath -ne $expectedPath) { throw "Installer registry InstallLocation does not match the installed application directory." }
+
+          $installedVersion = (Get-Item $application).VersionInfo.FileVersion
+          if ($installedVersion -ne $expectedVersion) { throw "Installed version $installedVersion does not match $expectedVersion." }
+
+          $upgrade = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($upgrade.ExitCode -ne 0) { throw "In-place upgrade exited with code $($upgrade.ExitCode)" }
+          $upgradedVersion = (Get-Item $application).VersionInfo.FileVersion
+          if ($upgradedVersion -ne $expectedVersion) { throw "In-place upgrade changed the version unexpectedly." }
+
+          $uninstaller = Join-Path $installRoot "unins000.exe"
+          if (-not (Test-Path $uninstaller -PathType Leaf)) { throw "Inno Setup uninstaller was not created." }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "Uninstaller exited with code $($remove.ExitCode)" }
+          if (Test-Path $application) { throw "Application executable remains after uninstall." }
+          if (Test-Path $uninstallKey) { throw "Uninstall registry entry remains after uninstall." }
+          Write-Host "Installer smoke test passed: install, same-path upgrade and uninstall for $expectedVersion."
       - name: Publish OTA preview release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
