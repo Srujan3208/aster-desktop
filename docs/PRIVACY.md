@@ -36,7 +36,7 @@ Speech recognition is optional and user-started with Windows speech APIs. Speech
 Local history is metadata-only. Provider error response bodies are not echoed into gateway error messages. This does not promise that Windows, the configured provider, network infrastructure or third-party software creates no logs. Avoid sharing logs/screenshots containing private data or credentials.
 
 ## Deletion
-Users may remove local settings/history by closing Aster and deleting the Aster Desktop application-data folder under their own LocalAppData profile; this also removes local configuration. Confirm the actual path and back up anything needed first. Any provider-side copies must be managed directly with that provider.
+Users may remove local settings/history by closing Aster and deleting `%LOCALAPPDATA%\\AsterDesktop` from their own Windows profile. This folder contains `settings.json` and `activity.json`; deleting it also removes the saved endpoint, model and encrypted API-key configuration. Back up anything needed first. Any provider-side copies must be managed directly with that provider.
 
 ## Contact and updates
 Use project GitHub Issues for general support. For potential vulnerabilities, use the repository's private vulnerability reporting / Security Advisories feature when available. Do not post credentials or sensitive screen content publicly.
