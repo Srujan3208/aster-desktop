@@ -35,10 +35,10 @@ The current implementation is an early Windows foundation, not feature parity wi
 
 ## Download and install (Windows)
 
-**Download Aster Desktop from GitHub Releases (https://github.com/Srujan3208/aster-desktop/releases)**
+**[Download Aster Desktop from GitHub Releases](https://github.com/Srujan3208/aster-desktop/releases)**
 
-1. Open the workflow run linked above and scroll to **Artifacts**.
-2. Open the newest versioned prerelease and download **Aster-Setup.exe** and **Aster-Setup.exe.sha256**.
+1. Open the newest versioned prerelease on the Releases page.
+2. Download **Aster-Setup.exe** and **Aster-Setup.exe.sha256**.
 3. Double-click **Aster-Setup.exe** and follow the setup wizard.
 4. Choose whether to create a desktop shortcut, finish setup, then launch **Aster Desktop** from the Start Menu or desktop shortcut.
 
