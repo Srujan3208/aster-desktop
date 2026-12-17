@@ -52,10 +52,11 @@ flowchart LR
 |---|---|---|
 | MainWindow (WPF) | Own the task lifecycle, bounded observe/plan/act/verify loop, task-level approval, voice redirection, status and Stop UI | Execute model text directly or bypass local policy |
 | ScreenCaptureService | Capture bounded primary-display stills after consent and at approved task checkpoints | Run a continuous video stream or persist screenshots |
+| DesktopContextService | Build a bounded UIA outline and ephemeral IDs for visible, enabled, non-sensitive InvokePattern controls; re-check foreground window and process before invocation | Read field values, invoke password/edit/document controls, or trust stale element references |
 | ModelPlannerService | Send the current goal, still image and bounded accessibility outline; parse structured actions plus an explicit completion signal | Call desktop input APIs or bypass policy validation |
 | AutomationPlan / AutomationAction | Typed data contract between planner, policy, UI and executor | Carry scripts, shell commands, arbitrary URLs or executable expressions |
 | SafetyPolicy | Enforce plan shape and revalidate each action type, current bounds, key allowlist, text limits and heuristic sensitive-intent checks | Treat model-provided safety claims as authorization |
-| ComputerControlService | Execute only locally validated actions through SendInput; check cancellation, physical takeover and batch deadline | Accept raw model output or execute arbitrary code |
+| ComputerControlService | Execute locally validated SendInput actions or constrained UIA InvokePattern actions; check cancellation, physical takeover and batch deadline | Accept raw model output or execute arbitrary code |
 | SettingsService | Load/save endpoint and model; protect API key with DPAPI CurrentUser | Send credentials to a hosted Aster service |
 | VoiceInputService | Convert user-started speech to text; route in-task speech to redirect/stop handling | Start screen capture or execute desktop actions by itself |
 | VoiceOutputService | Speak the latest assistant response locally on user request | Send speech audio to a model provider or speak without user action |
@@ -105,7 +106,8 @@ The planner sends a user instruction and a PNG screenshot as a multimodal messag
     { "type": "click", "x": 420, "y": 280 },
     { "type": "type", "text": "Example text" },
     { "type": "press", "key": "CTRL+L" },
-    { "type": "wait", "milliseconds": 500 }
+    { "type": "wait", "milliseconds": 500 },
+    { "type": "invoke", "elementId": "e1" }
   ]
 }
 ~~~
@@ -116,6 +118,7 @@ Constraints enforced by the current policy:
 - Text input must be 1–1000 characters and pass the current sensitive-intent term filter.
 - Keyboard actions must match the explicit allowlist.
 - Wait must be between 0 and 5000 milliseconds.
+- Invoke must reference an ephemeral e1–e60 ID from the current foreground accessibility outline; only visible, enabled, non-sensitive controls exposing InvokePattern are eligible.
 - Unknown action types are rejected.
 
 The contract intentionally has no shell, PowerShell, filesystem, process-launch, browser-script, arbitrary URL, or plugin invocation action.
@@ -126,10 +129,11 @@ The contract intentionally has no shell, PowerShell, filesystem, process-launch,
 |---|---|---|---|
 | User instruction | User | In process; sent with screenshot to selected provider when planning | Not written to local history |
 | Screenshot | Explicit desktop capture | PNG held in memory and sent to selected provider | Not saved by Aster |
-| Model action plan | External model response | Parsed, validated, displayed, then executed only after approval | In memory for current session |
+| Model action plan | External model response | Parsed and validated; initial batch displayed for task-level approval; follow-up batches revalidated before dispatch | In memory for current session |
 | API key | User | DPAPI-encrypted in local settings file; decrypted only for request | Until user removes/replaces settings |
 | Endpoint and model | User | Plain local settings | Until changed |
-| Voice transcript | Microphone / Windows speech recognition | Added to prompt UI | Not persisted by Aster |
+| Voice transcript | Microphone / Windows speech recognition | Added to prompt UI; during execution can redirect or stop the active task | Not persisted by Aster |
+| UIA element IDs | Current foreground window | Ephemeral IDs mapped to eligible UIA elements for the current observation only | Not persisted by Aster |
 
 Provider-side processing and retention are governed by the configured provider's terms and settings. Aster cannot promise that a third-party provider does not retain submitted data.
 
@@ -137,7 +141,7 @@ Provider-side processing and retention are governed by the configured provider's
 
 - **Credential protection:** DPAPI CurrentUser; never commit credentials or place them in source-controlled configuration.
 - **Transport:** settings UI accepts HTTPS endpoints, with localhost permitted for development. Production configuration must use HTTPS and a trusted certificate.
-- **Least capability:** the action contract exposes only click, paste text, a narrow key allowlist and bounded wait.
+- **Least capability:** the action contract exposes click, paste text, a narrow key allowlist, bounded wait and InvokePattern on ephemeral IDs for eligible non-sensitive foreground controls.
 - **Human approval:** one explicit task-level approval authorizes the bounded autonomous loop. Follow-up batches are locally revalidated before execution; unsupported and sensitive actions remain blocked.
 - **Cancellation:** Stop button, global Ctrl+Alt+Pause hotkey, exact spoken stop phrases while Voice is active, voice redirection, and physical keyboard/mouse takeover cancel the current batch.
 - **No ambient capture:** no background screen or microphone recording is implemented. Speech recognition starts only after the user activates Voice; speech synthesis starts only after the user activates Speak response.
@@ -171,13 +175,12 @@ See ARCHITECTURE_DECISIONS.md. Key choices:
 
 The following are planned, not implemented:
 1. Introduce interfaces such as IScreenCapture, IModelPlanner, IActionPolicy, IComputerControl and IVoiceInput with dependency injection.
-2. Replace coordinate-only actions with Windows UI Automation element references where stable and available; retain coordinates as a fallback.
-3. Extract the current bounded WPF orchestration loop into a dedicated, testable state-machine service with safe retries, explicit pause/resume and structured per-action diagnostics.
-4. Add stable UI Automation element targeting and semantic verification, retaining coordinates only as a fallback.
-5. Add user-controlled live perception and provider-specific streaming voice only after implementing clear capture indicators, pause/stop semantics, redaction, data minimization and provider transmission controls.
-6. Add an annotation overlay, multi-monitor geometry and a repeatable performance benchmark suite.
+2. Extend the current narrow InvokePattern adapter with carefully allowlisted selection patterns, stable semantic locators, and stronger stale-element verification; keep coordinates as a fallback.
+3. Extract the bounded WPF orchestration loop into a dedicated, testable state-machine service with safe retries, explicit pause/resume and structured per-action diagnostics.
+4. Add provider-specific live screen capture and streaming voice only after implementing clear capture indicators, pause/stop semantics, redaction, data minimization and provider transmission controls.
+5. Add an annotation overlay, multi-monitor geometry and repeatable performance benchmarks.
 6. Add optional on-device models and provider adapters without changing the action contract.
-7. Add accessibility support, signed packaging, update/uninstall lifecycle and Windows compatibility test matrix.
+7. Add accessibility acceptance, signed packaging, update/uninstall lifecycle and a Windows compatibility test matrix.
 
 ## 12. Architecture exit criteria
 
