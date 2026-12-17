@@ -56,6 +56,19 @@ public sealed class ModelGatewayClientTests
         Assert.Equal(1, handler.CallCount);
     }
 
+    [Fact]
+    public async Task RejectsOversizedProviderResponse()
+    {
+        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(new string('x', (2 * 1024 * 1024) + 1))
+        });
+        using var client = new ModelGatewayClient(new HttpClient(handler));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.CompleteAsync("https://provider.example/v1", "key", "{}", CancellationToken.None));
+        Assert.Contains("2 MB", error.Message);
+    }
+
     private sealed class RecordingHandler : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, HttpResponseMessage> _response;
