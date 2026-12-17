@@ -11,7 +11,7 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 5 | replica-backend | Complete (Windows CI verified) | local-first model gateway transport, strict HTTPS/loopback endpoint policy, cancellation, bounded responses, status-only provider errors, DPAPI configuration, injectable transport and planner integration; Windows Actions run #97 passed build and all 16 tests |
 | 6 | replica-test | Complete (automated CI verified; interactive acceptance deferred) | Windows Actions run #100 passed Release build and 26/26 tests; comprehensive manual protocol in docs/WINDOWS_MANUAL_TEST_PLAN.md. Physical Windows execution remains an explicit release gate because this environment cannot operate the user's interactive desktop. |
 | 7 | replica-diff | Complete (analysis and prioritization) | docs/CAPABILITY_GAP_ANALYSIS.md; current source inspected, capability matrix and engineering findings documented, P0/P1/P2 priorities and acceptance criteria defined; Windows Actions runs #106–#108 passed. Physical manual tests remain an external release gate. |
-| 8 | replica-entrepreneur | In progress | market segment, positioning, pricing hypotheses, distribution, support, validation experiments and unit-economics guardrails in docs/GO_TO_MARKET.md |
+| 8 | replica-entrepreneur | Complete (strategy baseline) | docs/GO_TO_MARKET.md: product thesis, target segments, positioning, MIT/BYOK business model, INR pricing hypotheses, distribution, customer discovery, metrics, cost guardrails, support and legal/privacy gates |
 | 9 | replica-brand | Pending | original identity and product language |
 | 10 | replica-launch | Pending | release checklist, privacy, support, and communications |
 | 11 | replica-deploy | Pending | verified Windows build and distributable release artifact |
@@ -166,3 +166,19 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Stage 8 starts with a business plan designed for an independent Windows-first product and a lean solo/small-team launch.
 - The strategy must validate a narrow, safe user problem before monetization, keep provider/API usage costs transparent, avoid promising unattended control, and make the local-first privacy posture a differentiator.
 - Detailed market segmentation, positioning, pricing hypotheses, distribution, support boundaries, validation experiments and go/no-go metrics are recorded in `docs/GO_TO_MARKET.md`.
+
+
+## Stage 8 exit — entrepreneur strategy
+
+- Stage 8 is complete as a documented business and go-to-market strategy, not as proof of product-market fit or commercial launch readiness.
+- Added `docs/GO_TO_MARKET.md` with:
+  - Narrow product thesis and realistic launch promise aligned to current implementation.
+  - Beachhead and follow-on customer segments.
+  - Competitive alternatives and positioning.
+  - Open-source/MIT core with BYOK and optional paid support/services.
+  - Clearly labeled INR pricing hypotheses, not asserted market prices.
+  - Private alpha, public beta and small-team pilot distribution phases.
+  - Customer discovery plan, measurable validation experiments and go/no-go metrics.
+  - Unit-economics guardrails, support/incident response, privacy, licensing and legal review checklist.
+- The strategy explicitly avoids claims of customers, revenue, market validation, compliance or product-market fit that have not been demonstrated.
+- Stage 9 remains pending; this execution run does not begin brand work.
