@@ -37,6 +37,10 @@ Name: "{autodesktop}\Aster Desktop"; Filename: "{app}\{#MyAppExeName}"; Tasks: d
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch Aster Desktop"; Flags: postinstall nowait skipifsilent
 [Code]
+function ShouldLaunchAster(): Boolean;
+begin
+  Result := (not WizardSilent) or (ExpandConstant('{param:ASTERUPDATE|0}') = '1');
+end;
 function IsDotNet481Installed(): Boolean;
 var
   ReleaseValue: Cardinal;
