@@ -8,11 +8,11 @@
 
 ## 1. Executive assessment
 
-Aster is a working Windows-native, user-supervised desktop automation foundation. Its implemented loop is: user instruction → explicit one-shot screen consent → still screenshot plus bounded foreground accessibility labels → configured vision model → locally validated action plan → explicit user approval → restricted mouse/keyboard execution → cancellation and metadata-only activity history.
+Aster now has a bounded Windows-native autonomous task loop: user instruction → explicit capture consent → initial still screenshot and bounded foreground accessibility labels → configured vision model → locally validated initial plan → task-level user approval → repeated still-image observe/plan/act/verify cycles → evidence-based completion, blocker or user interruption. The loop is limited to 12 action batches or 15 minutes and supports voice redirection/stop when user-started voice recognition is active.
 
-The strongest foundations are local credential protection, explicit capture disclosure, allowlisted action types, plan review, emergency stop, physical-input monitoring, provider transport boundaries and Windows CI coverage.
+The strongest foundations are local credential protection, explicit data-flow disclosure, allowlisted action types, task-level approval, per-action revalidation, SendInput control, emergency stop, physical-input monitoring, bounded capture payloads, atomic settings writes and Windows CI coverage.
 
-Aster is not yet a live conversational computer-use assistant. Its current interaction is snapshot-and-plan, not continuous perception and streaming turn-taking. The biggest product gaps are real-time multimodal interaction, interruption-driven replanning, accessible element-level control, robust orchestration, operational diagnostics and a signed install/update lifecycle.
+Aster is not yet a live realtime computer-use assistant. It still uses request/response model calls and repeated still screenshots rather than a continuous desktop video/audio stream. The biggest remaining gaps are realtime multimodal transport, reliable UI Automation element targeting, visual annotations, pause/resume, provider interoperability, robust recovery/diagnostics, physical Windows acceptance and a signed install/update lifecycle.
 
 ## 2. Capability comparison
 
@@ -21,20 +21,20 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 | Capability area | Aster status | Current evidence and limitation |
 |---|---|---|
 | Natural-language task input | Implemented | WPF prompt composer accepts typed requests. |
-| Voice input/output | Partial | Windows dictation recognition and local speech synthesis are separate user-started/user-triggered operations; no streaming voice conversation or audio-to-model transport. |
-| Live screen perception | Partial | One still primary-display screenshot after consent; no continuous Windows Graphics Capture stream or frame cadence. |
+| Voice input/output | Partial | Windows dictation recognition and local speech synthesis remain separate; active voice recognition can redirect or stop an autonomous task, but there is no full-duplex model voice session. |
+| Live screen perception | Partial | Bounded primary-display still screenshots after consent and at autonomous verification checkpoints; no continuous Windows Graphics Capture stream or frame cadence. |
 | Accessibility understanding | Partial | Bounded, read-only Control View outline; no stable element targeting, UIA action execution or semantic locator fallback. Sensitive edit/document/password subtrees are excluded. |
 | Model reasoning/transport | Partial | One user-configured OpenAI-compatible Chat Completions endpoint, image request and JSON response; no streaming response transport, provider failover or model-independent orchestration. |
-| Action planning and review | Implemented (narrow scope) | Structured plan, local policy validation, visible action list and explicit approval. No multi-step replanning loop or persistent task state machine. |
+| Action planning and review | Partial / implemented bounded loop | Structured plans, explicit task-level approval, up to 12 observe/plan/act/verify cycles, isComplete signal and per-action local revalidation; no durable task journal or independently testable orchestration service. |
 | Mouse/keyboard control | Partial | Coordinate clicks, Unicode text and narrow shortcuts; no semantic UIA invocation or multi-monitor coordinate model. |
-| User interruption | Partial | Stop button, Ctrl+Alt+Pause, cancellation token and low-level physical-input hooks. No conversational redirection that updates a running task; hook behavior needs real interactive validation. |
+| User interruption | Partial | Stop button, Ctrl+Alt+Pause, physical-input hooks, spoken stop and voice-driven redirection while Voice is active; no pause/resume or live duplex turn-taking, and hooks need interactive validation. |
 | Visual annotations | Missing | No screen overlay, pointer highlight, target bounding boxes or user-visible action annotations. |
 | Session/activity history | Partial | Local bounded metadata-only history; no replayable task timeline, per-action trace, export or retention UI. |
-| Privacy/security | Implemented baseline / partial assurance | Explicit still-capture disclosure, DPAPI CurrentUser, HTTPS/loopback restriction, no prompt/image history and bounded UIA labels. Sensitive-intent detection is heuristic, not a comprehensive security boundary. |
+| Privacy/security | Implemented baseline / partial assurance | Explicit disclosure for initial and checkpoint stills, DPAPI CurrentUser, HTTPS/loopback restriction, metadata-only history, bounded UIA labels, capture downsampling/size limit and per-action validation. Sensitive-intent detection is heuristic, not a comprehensive security boundary. |
 | Diagnostics/reliability | Partial | User-visible errors and basic status; no structured diagnostic bundle, health check, redacted support export or systematic recovery workflow. |
 | Packaging and updates | Partial | Publish script copies build output; no signed MSIX, code-signing pipeline, automatic updates, repair/uninstall UX or verified clean-machine install. |
 | Automated tests | Implemented baseline | Windows CI Release build and 26/26 tests passed in run #100. |
-| Interactive Windows acceptance | External gate | 15 manual cases are documented but have not been executed on a physical interactive Windows desktop. |
+| Interactive Windows acceptance | External gate | 20 manual cases are documented but have not been executed on a physical interactive Windows desktop. |
 
 ## 3. Prioritized gaps
 
@@ -45,19 +45,19 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
    - Add streaming model transport and turn lifecycle only for providers that explicitly support the selected protocol; keep snapshot mode as a fallback.
    - Acceptance: user can see when capture is active, pause it immediately, and verify no frames are sent after stop or consent withdrawal.
 
-2. **Conversational interruption and safe task replanning**
-   - Replace the one-shot plan/execute flow with a serialized orchestration state machine and explicit states for observe, plan, review, execute, pause, interrupt, replan, stop and completion.
-   - Accept new user instructions while running, cancel the current action at a safe boundary, summarize completed/remaining work, then request fresh approval for a revised plan.
-   - Acceptance: interruption never silently executes a revised plan; every changed action sequence is reviewed again.
+2. **Realtime conversational interruption and robust task orchestration**
+   - A bounded observe/plan/act/verify loop and voice redirection are now implemented. Remaining work is to extract the loop into a separately testable orchestration service, add pause/resume, preserve a durable task journal and improve progress summaries.
+   - Add full-duplex voice turn-taking only through an explicitly supported realtime transport; current Windows dictation is not streaming audio to the model.
+   - Acceptance: redirection cancels the old batch, the latest screen is re-observed, and no stale action executes after the new goal is accepted.
 
-3. **Per-action enforcement and execution safety**
-   - Revalidate every action immediately before execution, not only once before the approval dialog.
-   - Add action-level timeouts, total task deadline, cancellation checks, bounded retries only for safe idempotent actions, and deterministic key/button release on every exception path.
+3. **Execution safety and recovery**
+   - Per-action revalidation, a five-minute action-batch deadline, 15-minute task deadline, 12-batch cap, cancellation checks and SendInput-based key/button release are now implemented.
+   - Remaining work: safe idempotent retry policy, robust key-state cleanup under native input failures, duplicate-plan/loop detection and additional executor fault-injection tests.
    - Keep shell, arbitrary scripts, credential entry, financial actions, destructive actions and message submission out of the action contract.
    - Acceptance: malformed, stale, modified or over-budget actions fail closed and no later action executes.
 
 4. **Physical Windows acceptance**
-   - Run all WIN-001 through WIN-015 cases from WINDOWS_MANUAL_TEST_PLAN.md on Windows 10 and Windows 11 where available.
+   - Run all WIN-001 through WIN-020 cases from WINDOWS_MANUAL_TEST_PLAN.md on Windows 10 and Windows 11 where available.
    - Specifically validate low-level hook lifecycle, false-positive cancellation from Aster-injected input, shutdown during active execution, DPI/scaling and multi-monitor boundaries.
    - Acceptance: attach redacted evidence and environment/commit details; do not substitute hosted CI.
 
@@ -101,24 +101,24 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 
 | Finding | Evidence | Risk | Recommended action |
 |---|---|---|---|
-| Policy checks run before approval, not at each execution boundary | MainWindow validates the plan before review; ComputerControlService accepts a plan and executes actions | A future mutation or orchestration change could bypass the intended final guard | Inject policy into executor and validate each action immediately before dispatch. |
+| Per-action policy is now revalidated at the executor boundary | SafetyPolicy.ValidateAction is called immediately before every action using current primary-display bounds | The sensitive-intent filter remains heuristic; executor fault paths need more tests | Keep capability allowlists authoritative and add fault-injection coverage for native input cleanup. |
 | Sensitive-intent policy is a term list | SafetyPolicy.ContainsSensitiveIntent uses substring matching | Misspellings, encoding, indirect requests or context can evade a heuristic | Keep it as defense-in-depth only; use capability allowlists and explicit user approval as primary controls. |
 | UIA outline is descriptive, not actionable | DesktopContextService reads names only and never invokes controls | Coordinate-only automation is fragile and hard to verify | Add a separate, constrained UIA action adapter with target verification. |
-| Input APIs include legacy mouse_event/keybd_event | ComputerControlService | Legacy input surface and key-state cleanup complexity | Consolidate on SendInput with typed input structures and comprehensive key/button release tests. |
-| Settings persistence is not atomic | SettingsService writes settings.json directly and falls back to defaults on read errors | Interrupted writes may corrupt settings; parse errors can be hidden | Use validated versioned settings, atomic temp-file replacement, and a visible recovery path without overwriting unreadable settings. |
-| Request image size is not bounded before upload | ScreenCaptureService captures full primary display into PNG; planner base64 encodes it | High-resolution displays can create large memory/network payloads and latency | Add configurable max dimensions/bytes, downsample and encode limits before provider transmission. |
+| Native input now uses SendInput | ComputerControlService uses typed mouse/keyboard INPUT structures for clicks, shortcuts and Unicode text | Native API failures and key-up edge cases still need Windows integration tests | Add native input fault-injection and physical takeover verification on Windows. |
+| Settings writes are now atomic | SettingsService writes a same-directory temporary file and atomically replaces settings.json | Load still silently falls back on read/decryption errors | Add schema versioning and a visible recovery path without overwriting unreadable settings. |
+| Screenshot size is now bounded | ScreenCaptureService downsamples to 1920×1080 and rejects PNG payloads above 8 MiB | High-detail captures can still exceed the byte ceiling and fail closed | Benchmark JPEG/PNG trade-offs and expose configurable image quality/size settings. |
 | MainWindow owns UI, planning, policy, execution and lifecycle | MainWindow.xaml.cs | Harder to test state transitions and maintain safe cancellation | Extract an orchestration service/state machine and keep WPF as a view/controller. |
 | Hook and shutdown behavior needs interactive evidence | UserInputMonitor uses low-level Windows hooks; MainWindow cancellation occurs on close | Hook callback and resource lifecycle can differ across desktops/elevation states | Add a dedicated Windows integration test harness and verify orderly cancellation/awaited shutdown. |
 | Settings silently fall back on any load exception | SettingsService.Load catches all exceptions | User may not know settings are corrupt or DPAPI cannot decrypt a key | Distinguish missing file, invalid JSON, permission error and DPAPI failure; show safe recovery without logging secrets. |
 
 ## 5. Recommended implementation sequence
 
-1. Harden execution boundary: per-action revalidation, task deadline, robust SendInput cleanup, settings atomicity and outbound image size limits.
-2. Extract orchestration state machine and implement pause/interrupt/replan with renewed approval.
-3. Build UIA element targeting and visible annotation overlay.
-4. Add streaming screen/audio/provider adapters with explicit capture lifecycle and capability negotiation.
-5. Complete real Windows 10/11 interactive acceptance and diagnostics.
-6. Produce signed installer/update lifecycle and clean-machine release evidence.
+1. Extract the bounded task loop into a separately testable orchestration service; add pause/resume, safe retries and loop detection.
+2. Build UIA element targeting and a visible annotation overlay.
+3. Add provider-specific streaming screen/audio adapters with explicit capture lifecycle, cost controls and capability negotiation.
+4. Complete real Windows 10/11 interactive acceptance and diagnostics.
+5. Produce a signed installer/update lifecycle and clean-machine release evidence.
+6. Add repeatable performance benchmarks for capture, model round trips, input latency, cancellation and task success rate.
 
 This order prioritizes user control, safety and reliability before adding more automation power.
 
