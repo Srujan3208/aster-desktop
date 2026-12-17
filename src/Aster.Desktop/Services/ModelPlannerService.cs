@@ -1,6 +1,3 @@
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using Aster.Desktop.Models;
 
@@ -8,13 +5,22 @@ namespace Aster.Desktop.Services;
 
 public sealed class ModelPlannerService
 {
-    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(90) };
+    private readonly ModelGatewayClient _gateway;
+
+    public ModelPlannerService() : this(new ModelGatewayClient()) { }
+
+    internal ModelPlannerService(ModelGatewayClient gateway)
+    {
+        _gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
+    }
 
     public async Task<AutomationPlan> CreatePlanAsync(string baseUrl, string model, string apiKey,
         string instruction, byte[] screenshot, CancellationToken token, string accessibilityOutline = "")
     {
-        if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(model) || string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("Configure endpoint, model and API key in Settings.");
+        if (string.IsNullOrWhiteSpace(model))
+            throw new InvalidOperationException("Configure a model in Settings.");
+        if (screenshot == null || screenshot.Length == 0)
+            throw new ArgumentException("A screenshot is required to create a desktop plan.", nameof(screenshot));
 
         string systemPrompt =
             "You are a cautious Windows desktop assistant. Inspect the screenshot and return ONLY a JSON object: " +
@@ -49,17 +55,17 @@ public sealed class ModelPlannerService
             }
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, baseUrl.TrimEnd('/') + "/chat/completions");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-        request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-        using var response = await _http.SendAsync(request, token);
-        var body = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(
-                $"The configured provider returned HTTP {(int)response.StatusCode} ({response.StatusCode}). Check the endpoint, model and provider dashboard.");
-
+        var body = await _gateway.CompleteAsync(baseUrl, apiKey, JsonSerializer.Serialize(payload), token)
+            .ConfigureAwait(false);
         using var json = JsonDocument.Parse(body);
-        var responseContent = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+        if (!json.RootElement.TryGetProperty("choices", out var choices) ||
+            choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0 ||
+            !choices[0].TryGetProperty("message", out var message) ||
+            !message.TryGetProperty("content", out var responseElement) ||
+            responseElement.ValueKind != JsonValueKind.String)
+            throw new InvalidOperationException("The model provider returned an unsupported response shape.");
+
+        var responseContent = responseElement.GetString();
         if (string.IsNullOrWhiteSpace(responseContent))
             throw new InvalidOperationException("Model returned an empty plan.");
 
