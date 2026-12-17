@@ -75,6 +75,7 @@ public sealed class ComputerControlService
         if (plan is null) throw new InvalidOperationException("An approved plan is required.");
         var bounds = Screen.PrimaryScreen?.Bounds
             ?? throw new InvalidOperationException("The primary display is unavailable.");
+        var displaySize = captureService?.GetPrimaryScreenSize() ?? (bounds.Width, bounds.Height);
         var captureSize = captureService?.GetLastCaptureSize() ?? (bounds.Width, bounds.Height);
         SafetyPolicy.Validate(plan, captureSize.Item1, captureSize.Item2);
 
@@ -90,6 +91,7 @@ public sealed class ComputerControlService
             // Revalidate immediately before dispatch in case the plan or display changed.
             bounds = Screen.PrimaryScreen?.Bounds
                 ?? throw new InvalidOperationException("The primary display is unavailable.");
+            displaySize = captureService?.GetPrimaryScreenSize() ?? (bounds.Width, bounds.Height);
             captureSize = captureService?.GetLastCaptureSize() ?? (bounds.Width, bounds.Height);
             SafetyPolicy.ValidateAction(action, captureSize.Item1, captureSize.Item2);
             desktopContext?.ActivateObservedWindow();
@@ -98,7 +100,7 @@ public sealed class ComputerControlService
             {
                 case "click":
                     var target = captureService != null
-                        ? captureService.MapCapturePointToScreen(action.X!.Value, action.Y!.Value, bounds.Width, bounds.Height)
+                        ? captureService.MapCapturePointToScreen(action.X!.Value, action.Y!.Value, displaySize.Item1, displaySize.Item2)
                         : (X: action.X!.Value, Y: action.Y!.Value);
                     desktopContext?.EnsureClickIsSafe(target.X, target.Y);
                     if (!SetCursorPos(target.X, target.Y))
