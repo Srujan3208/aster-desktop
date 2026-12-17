@@ -28,6 +28,7 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 - Aster hides its workspace during capture and reactivates the observed target window before sending input, so it does not click or type into its own UI.
 - Atomic settings-file replacement to avoid truncated configuration writes.
 - Bounded local activity history that excludes prompts, screenshots, model responses, action text and credentials.
+- Built-in OTA updater for installed copies: versioned GitHub Releases checks at startup and every six hours when no autonomous task is running; HTTPS installer download, SHA-256 verification, in-place elevated update and automatic app restart.
 
 ## Known capability gaps
 
