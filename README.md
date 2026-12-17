@@ -20,6 +20,7 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 - Bounded observe → plan → act → verify loop: up to 12 action batches or 15 minutes per approved task.
 - Fresh still-image and accessibility-context observation between batches; explicit model completion signal.
 - Per-action policy revalidation against the current primary-display bounds before every input dispatch.
+- Constrained UI Automation InvokePattern targeting for visible, enabled, named, non-sensitive controls, with coordinate fallback.
 - Restricted click, Unicode text injection, keyboard shortcuts and wait actions using Windows SendInput.
 - Voice redirection and spoken stop commands while a user-started voice session is active.
 - Stop button, physical keyboard/mouse takeover and global emergency stop: `Ctrl + Alt + Pause`.
@@ -29,7 +30,7 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 
 ## Known capability gaps
 
-The current implementation is an early Windows foundation, not feature parity with any other product. It now supports bounded multi-step task continuation and voice-driven redirection, but still uses separate still-image requests and ordinary request/response model calls. It does not yet provide continuous live audio/video streaming, full-duplex voice, streaming inference, reliable UI Automation element targeting, screen overlay annotations/drawing, pause/resume, multi-monitor capture, provider-specific realtime transports, robust retry/recovery, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These remain tracked as required product work, not represented as completed features.
+The current implementation is an early Windows foundation, not feature parity with any other product. It now supports bounded multi-step task continuation and voice-driven redirection, but still uses separate still-image requests and ordinary request/response model calls. It does not yet provide continuous live audio/video streaming, full-duplex voice, streaming inference, reliable UI Automation element targeting across arbitrary/dynamic applications (the current InvokePattern adapter is deliberately narrow), screen overlay annotations/drawing, pause/resume, multi-monitor capture, provider-specific realtime transports, robust retry/recovery, signed MSIX packaging, automatic updates or end-to-end Windows runtime verification. These remain tracked as required product work, not represented as completed features.
 
 ## Download and install (Windows)
 
