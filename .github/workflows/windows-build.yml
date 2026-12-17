@@ -19,16 +19,22 @@ jobs:
         run: dotnet build src/Aster.Desktop/Aster.Desktop.csproj --configuration Release --no-restore
       - name: Test safety policy
         run: dotnet test tests/Aster.Desktop.Tests/Aster.Desktop.Tests.csproj --configuration Release
-      - name: Package Windows application
+      - name: Install Inno Setup
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Build Windows installer
         if: github.event_name != 'pull_request'
         shell: pwsh
         run: ./scripts/publish.ps1 -Configuration Release
-      - name: Upload Windows package
+      - name: Upload Windows installer
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: AsterDesktop-windows-net481-${{ github.sha }}
+          name: AsterDesktop-Windows-Installer-\${{ github.sha }}
           path: |
+            artifacts/publish/Aster-Setup.exe
+            artifacts/publish/Aster-Setup.exe.sha256
             artifacts/publish/AsterDesktop-windows-net481.zip
             artifacts/publish/AsterDesktop-windows-net481.zip.sha256
           if-no-files-found: error

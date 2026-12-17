@@ -1,27 +1,26 @@
-# Windows deployment and artifact verification
+# Windows installation and deployment
 
-## Current package
+## Install Aster Desktop
 
-The release workflow creates `artifacts/publish/AsterDesktop-windows-net481.zip` and an adjacent SHA-256 checksum. The ZIP contains the WPF application, `build-info.json` provenance metadata and `SHA256SUMS.txt`.
+Download **Aster-Setup.exe** from the Artifacts section of a successful Windows build in GitHub Actions. Double-click it, approve the Windows administrator prompt, choose whether to create a desktop shortcut, and finish setup. The installer places Aster Desktop under Program Files, creates a Start Menu shortcut, and offers to launch the app when setup completes. Uninstall it from Windows Settings > Apps > Installed apps.
 
-This is a framework-dependent preview package. Windows must have .NET Framework 4.8.1 installed. It is not an installer, signed executable, MSIX, auto-updater or stable public release.
-
-## Reproduce on Windows
-
-Requires the .NET SDK and .NET Framework 4.8.1 targeting pack.
-
-```powershell
-./scripts/publish.ps1 -Configuration Release
-```
-
-The script restores and publishes the application, verifies that `Aster.Desktop.exe` exists, records the version and commit, hashes the executable, creates the ZIP and hashes the ZIP. It only cleans its own generated publish output.
+The installer requires .NET Framework 4.8.1. It checks for that prerequisite and stops with Microsoft's official download link if it is missing. Install the prerequisite and rerun Aster-Setup.exe.
 
 ## CI artifact
 
-The Windows workflow runs restore, Release build and tests. On pushes to `main` and manual workflow dispatches, it then packages the application and uploads the ZIP and checksum as a GitHub Actions artifact retained for 14 days. Pull requests do not publish artifacts.
+The Windows workflow runs restore, Release build and safety tests. On pushes to main and manual dispatches, it installs Inno Setup, publishes the application, compiles Aster-Setup.exe, and uploads the installer, checksum, and developer ZIP archive. Pull requests do not publish distributables. Artifacts are retained for 14 days.
 
-For every candidate, verify a successful workflow for the exact commit, confirm the artifact exists, inspect the ZIP contents, validate the checksum, and complete physical Windows installation/launch tests using `docs/WINDOWS_MANUAL_TEST_PLAN.md`.
+Verify the SHA-256 checksum before running the installer. The installer is currently unsigned and does not include automatic updates. Windows SmartScreen may display an unknown-publisher warning. Do not bypass warnings unless you have verified the artifact source and checksum.
+
+## Reproduce on Windows
+
+Requires the .NET SDK, .NET Framework 4.8.1 targeting pack, and Inno Setup 6.
+
+\`\`\`powershell
+choco install innosetup --yes
+./scripts/publish.ps1 -Configuration Release
+\`\`\`
 
 ## Release restrictions
 
-Do not distribute this as a stable release. The Stage 10 NO-GO remains until WIN-001–WIN-015, security/accessibility review, provider interoperability, signed installer, upgrade/uninstall, and authenticated update/rollback gates have evidence and approval.
+This is an installable preview, not a signed stable release. Complete physical Windows acceptance WIN-001–WIN-015, security/accessibility review, provider interoperability, code signing, update/rollback and release approval before public stable distribution. The installer does not claim to solve those release gates.
