@@ -7,8 +7,8 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 1 | replica-recon | Complete (baseline) | docs/RECONNAISSANCE.md; public-source-only scope |
 | 2 | replica-architect | Complete (design baseline) | docs/ARCHITECTURE.md, docs/ARCHITECTURE_DECISIONS.md, docs/THREAT_MODEL.md |
 | 3 | replica-design | Complete (specification) | docs/DESIGN.md, docs/INTERACTION_SPEC.md, docs/ACCESSIBILITY.md |
-| 4 | replica-build | In progress | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history, strict per-action schema validation and provider-error redaction; Windows CI verification pending |
-| 5 | replica-backend | Pending | local-first model gateway and secure configuration |
+| 4 | replica-build | Complete (Windows CI verified) | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history, consent-gated screen capture, bounded UIA outline, physical-input takeover cancellation; Windows Actions run #74 passed build and safety tests on the current pre-Stage-5 baseline |
+| 5 | replica-backend | In progress | local-first model gateway transport, bounded responses, HTTPS/loopback endpoint policy, cancellation, safe provider errors, DPAPI configuration; integration verification pending |
 | 6 | replica-test | Pending | automated tests plus Windows manual verification |
 | 7 | replica-diff | Pending | evidence-based capability gap analysis |
 | 8 | replica-entrepreneur | Pending | user, market, pricing, distribution, and support strategy |
@@ -85,3 +85,21 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Stage 4 remains in progress. Continuous screen video, streaming full-duplex voice, live annotations, true mid-task replanning, diagnostics, installer/update and real desktop end-to-end validation remain open.
 - Static review caught and corrected the callback event signature before final verification: the monitor now uses `Action<string>` rather than `EventHandler<string>`, and the WPF subscriber matches it. Commits: `506628a`, `6c0ba77`.
 - GitHub Actions runs 68–70 were observed in progress for the initial hook commits. A new run is triggered by the callback-signature correction; check the latest run before treating this change as build-verified.
+
+
+## Stage 4 exit — Windows build foundation
+
+- Stage 4 is closed as the first buildable, user-supervised Windows foundation. This is a scoped stage exit, not a claim of complete feature parity or a claim that all planned desktop capabilities exist.
+- GitHub Actions run #74 for commit `2de57d23c45924f54fee5df83757bf74730281e1` completed successfully on `windows-latest`. The build job passed restore, Release build, and the safety-policy test step.
+- Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49941770438
+- The successful run includes the physical-input monitor callback corrections and the previously added foreground UI Automation context. The run is the evidence for the Stage 4 exit gate.
+- Remaining product capabilities are explicitly not implemented: continuous screen video, streaming/full-duplex voice, visual annotation overlay, conversational mid-task redirection, UIA element invocation, signed installer/automatic updates, and real interactive desktop end-to-end validation. These remain tracked as product gaps for later testing/diff/release work; they are not represented as shipped.
+- Stage 5 begins with an independent local model gateway. No Aster-hosted backend, database, account system, telemetry service, or credential relay is introduced.
+
+## Stage 5 implementation log — 2026-12-17
+
+- Added `ModelGatewayClient` as a dedicated provider transport boundary, separating HTTP transport from prompt construction and response parsing.
+- The gateway enforces HTTPS for remote endpoints and permits HTTP only for loopback development endpoints, applies a 90-second timeout, honours cancellation, bounds provider response bodies to 2 MiB, and exposes status-only provider errors without echoing response bodies.
+- Refactored `ModelPlannerService` to use the gateway and validate the expected Chat Completions response structure before parsing an action plan.
+- Commits: `090debb` (gateway transport), `99e52e1` (planner integration).
+- Windows CI for these Stage 5 changes is pending and must be checked before treating the new gateway as build-verified.
