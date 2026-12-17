@@ -69,7 +69,7 @@ public sealed class ModelPlannerService
         if (string.IsNullOrWhiteSpace(responseContent))
             throw new InvalidOperationException("Model returned an empty plan.");
 
-        var content = responseContent.Trim();
+        var content = responseContent!.Trim();
         if (content.StartsWith("```", StringComparison.Ordinal))
         {
             var firstLineEnd = content.IndexOf('\n');
