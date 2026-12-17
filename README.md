@@ -43,6 +43,8 @@ The current implementation is an early Windows foundation, not feature parity wi
 3. Double-click **Aster-Setup.exe** and follow the setup wizard.
 4. Choose whether to create a desktop shortcut, finish setup, then launch **Aster Desktop** from the Start Menu or desktop shortcut.
 
+**Existing installations:** builds released before OTA support cannot update themselves. Install the newest release once over the existing Aster Desktop installation. After that, future releases are detected and downloaded automatically.
+
 The installer is built for Windows x64 and installs the app under **Program Files\Aster Desktop**. It creates a Start Menu shortcut and an uninstall entry. Windows may show a SmartScreen/unknown-publisher warning because this installer is currently unsigned. The installer checks for **.NET Framework 4.8.1** and provides a link if it is missing. Release assets remain available with their GitHub Release and are not subject to the 14-day Actions-artifact retention period.
 
 ## Requirements
