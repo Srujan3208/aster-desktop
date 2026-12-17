@@ -31,7 +31,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: AsterDesktop-Windows-Installer-\${{ github.sha }}
+          name: AsterDesktop-Windows-Installer
           path: |
             artifacts/publish/Aster-Setup.exe
             artifacts/publish/Aster-Setup.exe.sha256
