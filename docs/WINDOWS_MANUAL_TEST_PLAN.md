@@ -42,6 +42,8 @@
 | WIN-023 | Target-window focus | Keep a disposable target app open behind Aster, capture a task, approve it and observe the click/type target. | Aster hides itself for capture and activates the observed target app before input; it never sends the planned click into its own WPF controls. | Pending |
 | WIN-024 | Sensitive target blocking | In a disposable app, attempt coordinate click on a password field/sensitive button and text entry while a password field is focused. | Sensitive bounding boxes are blocked; password-field text injection is rejected. | Pending |
 
+| WIN-025 | Per-monitor DPI behavior | Move Aster and a disposable target app between monitors with different scaling factors; repeat capture, click and UIA tests. | Windows per-monitor DPI awareness keeps capture, UIA bounds and SendInput coordinates aligned; no wrong-window or offset clicks occur. | Pending |
+
 ## Evidence to capture
 
 For each executed case, record:
@@ -52,4 +54,4 @@ For each executed case, record:
 
 ## Acceptance gate
 
-Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-024 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
+Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-025 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
