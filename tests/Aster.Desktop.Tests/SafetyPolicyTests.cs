@@ -107,3 +107,34 @@ public sealed class SafetyPolicyTests
     }
 
 }
+
+
+public sealed class ExecutionBoundaryPolicyTests
+{
+    [Fact]
+    public void RevalidatesClickAgainstCurrentScreenBounds()
+    {
+        var action = new AutomationAction { Type = "click", X = 1500, Y = 900 };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.ValidateAction(action, 1280, 720));
+    }
+
+    [Fact]
+    public void RevalidatesSensitiveTextImmediatelyBeforeExecution()
+    {
+        var action = new AutomationAction { Type = "type", Text = "send email now" };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.ValidateAction(action, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsNullActionAtExecutionBoundary()
+    {
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.ValidateAction(null, 1920, 1080));
+    }
+
+    [Fact]
+    public void RejectsInvalidDisplayBoundsAtExecutionBoundary()
+    {
+        var action = new AutomationAction { Type = "wait", Milliseconds = 10 };
+        Assert.Throws<InvalidOperationException>(() => SafetyPolicy.ValidateAction(action, 0, 1080));
+    }
+}
