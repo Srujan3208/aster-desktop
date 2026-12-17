@@ -4,6 +4,7 @@ public sealed class AutomationPlan
 {
     public string Message { get; set; } = "Plan ready for review.";
     public List<AutomationAction> Actions { get; set; } = [];
+    public bool IsComplete { get; set; }
 }
 
 public sealed class AutomationAction
