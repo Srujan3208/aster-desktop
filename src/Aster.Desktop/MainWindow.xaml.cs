@@ -45,6 +45,17 @@ public partial class MainWindow : Window
         _history.Record("Application", "Aster Desktop started");
         _voice.TranscriptReady += (_, text) => Dispatcher.Invoke(() =>
         {
+            if (_isExecuting && IsVoiceStopCommand(text))
+            {
+                _stopped = true;
+                _redirectRequested = false;
+                _pendingRedirect = null;
+                _cts?.Cancel();
+                _history.Record("Voice stop", "A spoken stop command cancelled desktop automation");
+                SetStatus("Voice stop requested");
+                return;
+            }
+
             if (_isExecuting)
             {
                 _pendingRedirect = text.Trim();
@@ -370,6 +381,16 @@ public partial class MainWindow : Window
             RunPlanButton.IsEnabled = false;
             SetStatus("Stop requested");
         });
+    }
+
+    private static bool IsVoiceStopCommand(string text)
+    {
+        var normalized = new string((text ?? string.Empty)
+            .Where(char.IsLetterOrDigit)
+            .ToArray()).ToLowerInvariant();
+        return normalized == "stop" || normalized == "stopaster" ||
+               normalized == "asterstop" || normalized == "cancel" ||
+               normalized == "canceltask" || normalized == "abort";
     }
 
     private void Voice_Click(object sender, RoutedEventArgs e)
