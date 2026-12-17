@@ -190,7 +190,7 @@ public sealed class UpdateService
     {
         version = new Version(0, 0);
         if (string.IsNullOrWhiteSpace(tagName)) return false;
-        var normalized = tagName.Trim();
+        var normalized = tagName!.Trim();
         if (normalized.StartsWith("v", StringComparison.OrdinalIgnoreCase))
             normalized = normalized.Substring(1);
         if (!Version.TryParse(normalized, out var parsed) || parsed is null) return false;
