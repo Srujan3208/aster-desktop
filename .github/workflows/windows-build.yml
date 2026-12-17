@@ -1,10 +1,14 @@
-name: Windows build
+name: Windows build and OTA release
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -13,11 +17,18 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Set release version
+        id: meta
+        shell: pwsh
+        run: |
+          $version = "0.1.0.$env:GITHUB_RUN_NUMBER"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Building Aster Desktop $version"
       - name: Restore
         run: dotnet restore src/Aster.Desktop/Aster.Desktop.csproj
       - name: Release build
-        run: dotnet build src/Aster.Desktop/Aster.Desktop.csproj --configuration Release --no-restore
-      - name: Test safety policy
+        run: dotnet build src/Aster.Desktop/Aster.Desktop.csproj --configuration Release --no-restore -p:Version=${{ steps.meta.outputs.version }} -p:AssemblyVersion=${{ steps.meta.outputs.version }} -p:FileVersion=${{ steps.meta.outputs.version }} -p:InformationalVersion=${{ steps.meta.outputs.version }}+${{ github.sha }}
+      - name: Test safety policy and updater
         run: dotnet test tests/Aster.Desktop.Tests/Aster.Desktop.Tests.csproj --configuration Release
       - name: Install Inno Setup
         if: github.event_name != 'pull_request'
@@ -26,8 +37,24 @@ jobs:
       - name: Build Windows installer
         if: github.event_name != 'pull_request'
         shell: pwsh
-        run: ./scripts/publish.ps1 -Configuration Release
-      - name: Upload Windows installer
+        run: ./scripts/publish.ps1 -Configuration Release -Version "${{ steps.meta.outputs.version }}"
+      - name: Publish OTA preview release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: Aster Desktop v${{ steps.meta.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/publish/Aster-Setup.exe
+            artifacts/publish/Aster-Setup.exe.sha256
+            artifacts/publish/AsterDesktop-windows-net481.zip
+            artifacts/publish/AsterDesktop-windows-net481.zip.sha256
+      - name: Upload Windows installer artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
