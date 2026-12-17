@@ -43,4 +43,4 @@ Users may remove local settings/history by closing Aster and deleting `%LOCALAPP
 ## Contact and updates
 Use project GitHub Issues for general support. For potential vulnerabilities, use the repository's private vulnerability reporting / Security Advisories feature when available. Do not post credentials or sensitive screen content publicly.
 
-Review this notice against the exact release build and update it whenever data flows or retention behavior changes.
+The updater verifies the installer against the SHA-256 checksum published alongside it. Because the installer is currently unsigned and the checksum is hosted by the same GitHub release, this detects corruption but does not independently authenticate the publisher if the repository is compromised. Review this notice against the exact release build and update it whenever data flows or retention behavior changes.
