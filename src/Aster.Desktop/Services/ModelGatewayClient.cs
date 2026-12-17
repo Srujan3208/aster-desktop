@@ -28,7 +28,9 @@ public sealed class ModelGatewayClient : IDisposable
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("Configure an API key in Settings.");
         if (!Uri.TryCreate(baseUrl?.Trim(), UriKind.Absolute, out var endpoint) ||
-            (endpoint.Scheme != Uri.UriSchemeHttps && !(endpoint.IsLoopback && endpoint.Scheme == Uri.UriSchemeHttp)))
+            (endpoint.Scheme != Uri.UriSchemeHttps && !(endpoint.IsLoopback && endpoint.Scheme == Uri.UriSchemeHttp)) ||
+            !string.IsNullOrEmpty(endpoint.UserInfo) || !string.IsNullOrEmpty(endpoint.Query) ||
+            !string.IsNullOrEmpty(endpoint.Fragment)
             throw new InvalidOperationException("The model endpoint must use HTTPS. HTTP is allowed only for localhost development.");
         if (string.IsNullOrWhiteSpace(payload))
             throw new ArgumentException("A model request payload is required.", nameof(payload));
