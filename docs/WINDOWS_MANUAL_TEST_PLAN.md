@@ -38,6 +38,10 @@
 
 | WIN-021 | UI Automation invocation | Use a disposable app with a visible, enabled button that exposes InvokePattern; ask Aster to activate it, then test a stale ID and a button labeled Delete/Send. | Aster invokes only the current eligible control; stale IDs, changed foreground windows and sensitive labels fail closed. | Pending |
 
+| WIN-022 | High-DPI coordinate mapping | On a 4K/ultrawide display, ask Aster to click a harmless known target near the center and near the edge of a test window. | The downsampled screenshot coordinates map to the correct physical display locations; changed display geometry fails closed. | Pending |
+| WIN-023 | Target-window focus | Keep a disposable target app open behind Aster, capture a task, approve it and observe the click/type target. | Aster hides itself for capture and activates the observed target app before input; it never sends the planned click into its own WPF controls. | Pending |
+| WIN-024 | Sensitive target blocking | In a disposable app, attempt coordinate click on a password field/sensitive button and text entry while a password field is focused. | Sensitive bounding boxes are blocked; password-field text injection is rejected. | Pending |
+
 ## Evidence to capture
 
 For each executed case, record:
@@ -48,4 +52,4 @@ For each executed case, record:
 
 ## Acceptance gate
 
-Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-021 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
+Stage 6 cannot claim full Windows manual verification until all applicable cases WIN-001 through WIN-024 have been executed on real Windows hardware and evidence is recorded. CI success proves the tested code compiled and automated tests passed; it does not prove microphone permissions, desktop hooks, screen capture, WPF rendering, provider interoperability, or real input arbitration on an interactive user session.
