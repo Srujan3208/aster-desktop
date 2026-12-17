@@ -228,3 +228,46 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - ZIP SHA-256: `1218502418a223749eb9ef631efe38e4a3f0c0c4801a9dd95911a8156e601118`.
 - Executable SHA-256: `997f87faa17e75113ae2b4878a694f49fe0ea8dbd5d3ce2c31664ff67b6bc530`.
 - Stage 11 is complete as a CI-built, provenance-stamped Windows preview artifact. It does **not** mean the application was launched or accepted on a physical Windows desktop. WIN-001–WIN-015, signed installer, update/rollback, install/uninstall, security and accessibility acceptance remain outstanding. Stage 10's NO-GO for public stable distribution remains in force.
+
+
+## Post-methodology product remediation — autonomous execution slice
+
+The original 11-stage replica-skill methodology remains complete as a research/design/build/launch workflow. Product capability work continues beyond those methodology stages; completion of the methodology is not a feature-parity claim.
+
+### Implemented in this slice
+
+- Revalidated each action immediately before dispatch against the current primary-display bounds and local action allowlist.
+- Added a five-minute maximum per action batch, plus a 12-batch / 15-minute autonomous task limit.
+- Added an observe → plan → act → verify loop using fresh still screenshots between batches and an explicit `isComplete` signal. Empty actions without `isComplete=true` are treated as a blocker, not success.
+- Added voice redirection: while the user-started Voice session is active, a new spoken instruction cancels the current batch and triggers replanning from the current desktop.
+- Added spoken stop/cancel/abort commands for an active task.
+- Replaced legacy mouse/key injection calls with typed Windows `SendInput` structures and reduced fixed action settling delays.
+- Bounded capture output to 1920×1080 and 8 MiB; oversized captures fail before provider transmission.
+- Changed settings writes to same-directory temporary files followed by atomic replacement.
+- Added automated tests for execution-boundary validation and task-completion consistency.
+- Updated README, privacy notice, architecture, capability analysis and the Windows manual acceptance plan to disclose the new autonomous screenshot/checkpoint data flow.
+
+### Verification evidence
+
+- Windows Actions run #138 for commit `53840201cb55685cc60f2823b9c07da9a08e733b` completed successfully: restore, Release build, safety-policy tests, installer compile and artifact upload passed.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49964017575
+- Windows Actions run #141 for commit `0c8b76c969f757ab05fa62ce65ae21bbd26e2cb6` completed successfully: Release build and safety-policy tests passed for the initial autonomous task loop.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49964180816
+- Windows Actions run #144 for commit `0de055bae8ef0bd16e71670496d8da8ef5400f0d` completed successfully: Release build and safety-policy tests passed after completion-contract validation.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49964235836
+- Windows Actions run #145 for commit `3c8fce9c93d4152ecf1749dc3f7198f7c7f19d59` completed successfully: Release build, safety-policy tests, installer compilation and artifact upload all passed.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49964323273
+- Latest Windows installer artifact: `AsterDesktop-Windows-Installer`, artifact ID `17074782913`, size 2,503,248 bytes, expires 31 December 2026. Archive SHA-256 digest: `b76220c2898b73ebf98a02766176fbd8fdaeca82cdeded0dac0ac8f222caf7a3`.
+- These are hosted Windows build/test/installer results. They do not prove the app works on the user's physical Windows desktop.
+
+### Still pending after this slice
+
+- Continuous Windows Graphics Capture video and provider-specific realtime streaming; current perception uses checkpoint stills and ordinary request/response calls.
+- Full-duplex voice/audio-to-model transport and interruption while speaking to the model.
+- Reliable UI Automation element targeting/invocation and semantic post-action verification.
+- Visible always-on-top annotations/target overlay and pause/resume controls.
+- Multi-monitor support, robust retries/loop recovery and a separately testable orchestration service.
+- Provider capability negotiation, failover and streaming adapters.
+- Diagnostics export/retention controls, accessibility/localization acceptance, signed installer, automatic updates and rollback.
+- All 20 interactive cases in `docs/WINDOWS_MANUAL_TEST_PLAN.md` remain pending until executed on real Windows hardware with microphone, display and provider access.
+- Repeatable performance benchmarks on representative hardware are not yet available. No claim that Aster is faster than Skydive is made.
