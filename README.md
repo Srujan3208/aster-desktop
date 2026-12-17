@@ -11,7 +11,7 @@ Aster Desktop is an independent Windows desktop assistant built with original co
 - WPF desktop workspace for Windows 10 (1903+) and Windows 11.
 - Typed requests and Windows speech recognition input.
 - Local Windows text-to-speech output with cancellation.
-- Explicit, one-shot primary-screen capture and preview.
+- Consent-gated primary-screen still capture and preview at task start and verification checkpoints.
 - Configurable OpenAI-compatible vision endpoint routed through a local model gateway.
 - HTTPS-only remote provider transport, loopback-only HTTP development support, cancellation, 90-second timeout, and 2 MiB response limit.
 - Provider errors expose status metadata only; response bodies are not echoed or logged.
