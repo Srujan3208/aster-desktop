@@ -23,6 +23,8 @@ public static class SafetyPolicy
         if (plan is null || plan.Actions is null)
             throw new InvalidOperationException("The model returned an incomplete action plan.");
         if (plan.Actions.Count > 20) throw new InvalidOperationException("Plans are limited to 20 actions.");
+        if (plan.IsComplete && plan.Actions.Count > 0)
+            throw new InvalidOperationException("A completed task cannot contain further actions.");
         if (plan.Message is null || plan.Message.Length > 1200)
             throw new InvalidOperationException("The plan message is missing or exceeds 1200 characters.");
 
