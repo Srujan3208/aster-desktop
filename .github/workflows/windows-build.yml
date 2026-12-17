@@ -13,7 +13,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet restore src/Aster.Desktop/Aster.Desktop.csproj
-      - run: dotnet build src/Aster.Desktop/Aster.Desktop.csproj --configuration Release --no-restore
+      - name: Restore
+        run: dotnet restore src/Aster.Desktop/Aster.Desktop.csproj
+      - name: Release build
+        run: dotnet build src/Aster.Desktop/Aster.Desktop.csproj --configuration Release --no-restore
       - name: Test safety policy
         run: dotnet test tests/Aster.Desktop.Tests/Aster.Desktop.Tests.csproj --configuration Release
+      - name: Package Windows application
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Configuration Release
+      - name: Upload Windows package
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AsterDesktop-windows-net481-${{ github.sha }}
+          path: |
+            artifacts/publish/AsterDesktop-windows-net481.zip
+            artifacts/publish/AsterDesktop-windows-net481.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
