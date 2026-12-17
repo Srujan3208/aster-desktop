@@ -34,7 +34,7 @@ Status meanings: **Implemented** = present in source; **Partial** = narrower imp
 | Diagnostics/reliability | Partial | User-visible errors and basic status; no structured diagnostic bundle, health check, redacted support export or systematic recovery workflow. |
 | Packaging and updates | Partial / OTA implemented | Versioned GitHub prereleases are created by CI; installed copies check at startup and every six hours while idle, download the installer over HTTPS, verify SHA-256, and launch an in-place elevated Inno Setup update. Still unsigned; no independent publisher signature, delta updates, automatic rollback, repair UX or verified clean-machine/physical acceptance. |
 | Automated tests | Implemented baseline | Windows CI Release build and 26/26 tests passed in run #100. |
-| Interactive Windows acceptance | External gate | 20 manual cases are documented but have not been executed on a physical interactive Windows desktop. |
+| Interactive Windows acceptance | External gate | 31 manual cases are documented but have not been executed on a physical interactive Windows desktop. |
 
 ## 3. Prioritized gaps
 
