@@ -136,8 +136,9 @@ public partial class MainWindow : Window
             _activeTaskGoal = instruction;
             AddMessage("You", instruction);
             _history.Record("Request", "A desktop task was submitted after screen and accessibility-context consent");
-            var accessibilityOutline = _desktopContext.ReadForegroundOutline();
-            var screenshot = await _capture.CapturePrimaryScreenAsync();
+            var observation = await CaptureDesktopObservationAsync(CancellationToken.None);
+            var accessibilityOutline = observation.AccessibilityOutline;
+            var screenshot = observation.Screenshot;
             ShowPreview(screenshot);
             CaptureMeta.Text = DateTime.Now.ToString("t") + " • one-time capture";
             SetStatus("Planning…");
@@ -332,6 +333,33 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task<(byte[] Screenshot, string AccessibilityOutline)> CaptureDesktopObservationAsync(
+        CancellationToken token)
+    {
+        var wasVisible = IsVisible;
+        var previousState = WindowState;
+        if (wasVisible) Hide();
+
+        try
+        {
+            // Let Windows restore the previously active target app before reading UIA
+            // and copying the desktop. Aster's workspace must not become the target.
+            await Task.Delay(120, token);
+            var outline = _desktopContext.ReadForegroundOutline();
+            var screenshot = await _capture.CapturePrimaryScreenAsync(token);
+            return (screenshot, outline);
+        }
+        finally
+        {
+            if (wasVisible)
+            {
+                Show();
+                WindowState = previousState;
+                Activate();
+            }
+        }
+    }
+
     private async Task<AutomationPlan> CreateContinuationPlanAsync(
         string goal, IReadOnlyList<string> completedActions, CancellationToken token)
     {
@@ -339,10 +367,11 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(config.Model) || string.IsNullOrWhiteSpace(_settings.GetApiKey()))
             throw new InvalidOperationException("Model settings are missing. Open Settings and configure the provider.");
 
-        var screenshot = await _capture.CapturePrimaryScreenAsync(token);
+        var observation = await CaptureDesktopObservationAsync(token);
+        var screenshot = observation.Screenshot;
         ShowPreview(screenshot);
         CaptureMeta.Text = DateTime.Now.ToString("t") + " • verification capture";
-        var outline = _desktopContext.ReadForegroundOutline();
+        var outline = observation.AccessibilityOutline;
         var completed = completedActions.Count == 0
             ? "No complete action batches have been recorded yet."
             : string.Join(Environment.NewLine, completedActions.Skip(Math.Max(0, completedActions.Count - 30)));
