@@ -43,14 +43,14 @@ public static class SafetyPolicy
         switch (action.Type!.ToLowerInvariant())
         {
             case "click":
-                if (action.Text is not null || action.Key is not null || action.Milliseconds is not null)
+                if (action.Text is not null || action.Key is not null || action.Milliseconds is not null || action.ElementId is not null)
                     throw new InvalidOperationException("Click actions may contain only coordinates.");
                 if (action.X is null || action.Y is null || action.X < 0 || action.Y < 0 ||
                     action.X >= width || action.Y >= height)
                     throw new InvalidOperationException("Click coordinate is outside the current screen.");
                 break;
             case "type":
-                if (action.X is not null || action.Y is not null || action.Key is not null || action.Milliseconds is not null)
+                if (action.X is not null || action.Y is not null || action.Key is not null || action.Milliseconds is not null || action.ElementId is not null)
                     throw new InvalidOperationException("Type actions may contain only text.");
                 if (string.IsNullOrWhiteSpace(action.Text) || action.Text!.Length > 1000)
                     throw new InvalidOperationException("Text must contain 1–1000 characters.");
@@ -58,20 +58,34 @@ public static class SafetyPolicy
                     throw new InvalidOperationException("Sensitive or high-impact text must be entered manually.");
                 break;
             case "press":
-                if (action.X is not null || action.Y is not null || action.Text is not null || action.Milliseconds is not null)
+                if (action.X is not null || action.Y is not null || action.Text is not null || action.Milliseconds is not null || action.ElementId is not null)
                     throw new InvalidOperationException("Press actions may contain only an approved key.");
                 if (string.IsNullOrWhiteSpace(action.Key) || !AllowedKeys.Contains(action.Key!))
                     throw new InvalidOperationException($"Keyboard shortcut '{action.Key}' is not allowed.");
                 break;
             case "wait":
-                if (action.X is not null || action.Y is not null || action.Text is not null || action.Key is not null)
+                if (action.X is not null || action.Y is not null || action.Text is not null || action.Key is not null || action.ElementId is not null)
                     throw new InvalidOperationException("Wait actions may contain only a duration.");
                 if (action.Milliseconds is null || action.Milliseconds < 0 || action.Milliseconds > 5000)
                     throw new InvalidOperationException("Wait must be between 0 and 5000 ms.");
                 break;
+            case "invoke":
+                if (action.X is not null || action.Y is not null || action.Text is not null ||
+                    action.Key is not null || action.Milliseconds is not null)
+                    throw new InvalidOperationException("Invoke actions may contain only an accessible element ID.");
+                if (!IsValidElementId(action.ElementId))
+                    throw new InvalidOperationException("Invoke action must reference a current accessible element ID.");
+                break;
             default:
                 throw new InvalidOperationException($"Action '{action.Type}' is not supported.");
         }
+    }
+
+    private static bool IsValidElementId(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length < 2 || value.Length > 3 || value[0] != 'e')
+            return false;
+        return int.TryParse(value.Substring(1), out var index) && index >= 1 && index <= 60;
     }
 
     public static bool ContainsSensitiveIntent(string text) =>
