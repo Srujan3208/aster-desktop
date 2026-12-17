@@ -105,3 +105,5 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Windows CI for these Stage 5 changes is pending and must be checked before treating the new gateway as build-verified.
 
 - Added injectable HTTP transport and focused gateway tests for rejecting non-loopback HTTP, suppressing provider error bodies, and sending the configured bearer credential to the expected endpoint. Commit: `88be1b0` (injectable transport), `3c38111` (tests). Windows Actions run #80 is queued; this test addition is not yet verified by CI.
+
+- CI runs #75–#78 initially failed at the desktop build because `ModelGatewayClient` omitted `System.IO` for `MemoryStream`; the exact compiler diagnostic was inspected from the Windows job log. Added the missing import in `bf06d4e` and made the planner's post-validation nullable contract explicit in `d3ef989`. The subsequent Windows Actions run is pending; do not claim this correction is verified until it passes.
