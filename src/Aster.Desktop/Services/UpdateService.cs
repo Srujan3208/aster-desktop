@@ -111,6 +111,25 @@ public sealed class UpdateService
         Directory.CreateDirectory(updateDirectory);
         var installerPath = Path.Combine(updateDirectory, "Aster-Setup-" + selectedVersion + ".exe");
         var temporaryPath = installerPath + ".download";
+        if (File.Exists(installerPath))
+        {
+            using (var existing = File.OpenRead(installerPath))
+            using (var sha256 = SHA256.Create())
+            {
+                var existingHash = BitConverter.ToString(sha256.ComputeHash(existing)).Replace("-", string.Empty).ToLowerInvariant();
+                if (FixedTimeEquals(expectedHash, existingHash))
+                {
+                    return new AvailableUpdate
+                    {
+                        Version = selectedVersion,
+                        InstallerPath = installerPath,
+                        TagName = selectedRelease.Value.GetProperty("tag_name").GetString() ?? string.Empty
+                    };
+                }
+            }
+            File.Delete(installerPath);
+        }
+
         try
         {
             string actualHash;
