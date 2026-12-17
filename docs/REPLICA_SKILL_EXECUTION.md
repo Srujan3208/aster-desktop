@@ -349,7 +349,7 @@ The original 11-stage replica-skill methodology remains complete as a research/d
   - `Aster-Setup.exe`
   - `Aster-Setup.exe.sha256`
   - developer ZIP and its SHA-256 checksum
-- Installed copies under `%ProgramFiles%\\Aster Desktop` check for updates at startup and every six hours while idle. Portable/developer builds are excluded.
+- Installed copies under `%ProgramFiles%\\Aster Desktop` check for updates at startup and every six hours when no autonomous task is running. Portable/developer builds are excluded.
 - The updater validates release asset URLs, enforces a 100 MiB installer limit, streams downloads to a temporary file, verifies the SHA-256 checksum before caching, and reuses a previously verified cached installer.
 - The user is prompted before update installation. On approval, the updater launches the installer with Windows elevation and in-place update flags. The existing Inno Setup AppId and install directory are preserved; Restart Manager is enabled to close/restart Aster after replacement.
 - Network errors do not block app startup. An update declined during a session is not repeatedly prompted during that same session.
