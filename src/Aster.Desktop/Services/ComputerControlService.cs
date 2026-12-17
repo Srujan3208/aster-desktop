@@ -21,12 +21,6 @@ public sealed class ComputerControlService
     private static extern bool SetCursorPos(int x, int y);
 
     [DllImport("user32.dll", SetLastError = true)]
-    private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern void keybd_event(byte virtualKey, byte scanCode, uint flags, UIntPtr extraInfo);
-
-    [DllImport("user32.dll", SetLastError = true)]
     private static extern bool GetCursorPos(out POINT point);
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -102,17 +96,17 @@ public sealed class ComputerControlService
                     if (!SetCursorPos(action.X!.Value, action.Y!.Value))
                         throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not position the pointer.");
                     expectedCursor = new POINT { X = action.X.Value, Y = action.Y.Value };
-                    await Task.Delay(100, token);
+                    await Task.Delay(50, token);
                     token.ThrowIfCancellationRequested();
-                    mouse_event(LeftDown, 0, 0, 0, UIntPtr.Zero);
+                    SendMouseButton(LeftDown);
                     try
                     {
-                        await Task.Delay(35, token);
+                        await Task.Delay(25, token);
                     }
                     finally
                     {
                         // Always release the mouse button, even when cancellation arrives mid-click.
-                        mouse_event(LeftUp, 0, 0, 0, UIntPtr.Zero);
+                        SendMouseButton(LeftUp);
                     }
                     report($"Clicked at {action.X}, {action.Y}.");
                     break;
@@ -137,7 +131,7 @@ public sealed class ComputerControlService
                     throw new InvalidOperationException($"Unsupported action '{action.Type}'.");
             }
 
-            await Task.Delay(80, token);
+            await Task.Delay(50, token);
             if (taskClock.Elapsed > MaximumTaskDuration)
                 throw new TimeoutException("The task exceeded Aster's five-minute execution limit.");
             if (GetCursorPos(out var currentCursor) &&
@@ -220,6 +214,35 @@ public sealed class ComputerControlService
         _ => throw new InvalidOperationException("Unsupported key.")
     };
 
-    private static void Press(Keys key) => keybd_event((byte)key, 0, 0, UIntPtr.Zero);
-    private static void Release(Keys key) => keybd_event((byte)key, 0, KeyUp, UIntPtr.Zero);
+    private static void SendMouseButton(uint flags)
+    {
+        var input = new INPUT
+        {
+            Type = InputMouse,
+            Data = new InputUnion { Mouse = new MOUSEINPUT { Flags = flags } }
+        };
+        if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) != 1)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not complete the mouse action.");
+    }
+
+    private static void SendKeyboardButton(Keys key, bool keyUp)
+    {
+        var input = new INPUT
+        {
+            Type = InputKeyboard,
+            Data = new InputUnion
+            {
+                Keyboard = new KEYBDINPUT
+                {
+                    VirtualKey = (ushort)key,
+                    Flags = keyUp ? KeyUp : 0
+                }
+            }
+        };
+        if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) != 1)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not complete the keyboard action.");
+    }
+
+    private static void Press(Keys key) => SendKeyboardButton(key, false);
+    private static void Release(Keys key) => SendKeyboardButton(key, true);
 }
