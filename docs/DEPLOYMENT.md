@@ -23,7 +23,7 @@ choco install innosetup --yes
 
 ## Over-the-air updates
 
-Installed copies of Aster Desktop automatically check the repository's GitHub Releases API at startup and every six hours while the app is idle. The updater selects the highest versioned prerelease tag, downloads Aster-Setup.exe and its SHA-256 asset over HTTPS, enforces a 100 MiB download ceiling, streams the download to a temporary file, and verifies SHA-256 before making the installer available.
+Installed copies of Aster Desktop automatically check the repository's GitHub Releases API at startup and every six hours when no autonomous task is running. The updater selects the highest versioned prerelease tag, downloads Aster-Setup.exe and its SHA-256 asset over HTTPS, enforces a 100 MiB download ceiling, streams the download to a temporary file, and verifies SHA-256 before making the installer available.
 
 The user is prompted before installation. Choosing Install starts the verified Inno Setup installer with Windows elevation and in-place upgrade flags. The existing installation directory and AppId are preserved; Inno Setup closes the running app, replaces application files, and asks Windows Restart Manager to restart it. Declining leaves the current version running; the app remembers the deferred version for the current session. Network failures do not block normal app startup.
 
