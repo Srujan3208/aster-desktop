@@ -155,9 +155,16 @@ public partial class MainWindow : Window
         {
             _stopped = false;
             _cts = new CancellationTokenSource();
+            using var inputMonitor = new UserInputMonitor();
+            inputMonitor.UserInputDetected += (_, reason) =>
+            {
+                _history.Record("Manual takeover", "Physical user input interrupted desktop automation");
+                StopRun();
+            };
+            inputMonitor.Start();
             SetBusy(true, "Executing approved plan…");
             StopButton.IsEnabled = true;
-            _history.Record("Execution", "User approved desktop automation");
+            _history.Record("Execution", "User approved desktop automation; physical input monitoring enabled");
             await _computer.ExecuteAsync(_plan, () => _stopped,
                 text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token);
             AddMessage("Aster", "The approved action plan finished.");
