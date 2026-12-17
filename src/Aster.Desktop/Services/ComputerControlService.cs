@@ -69,7 +69,7 @@ public sealed class ComputerControlService
     }
 
     public async Task ExecuteAsync(AutomationPlan plan, Func<bool> stopped,
-        Action<string> report, CancellationToken token)
+        Action<string> report, CancellationToken token, DesktopContextService? desktopContext = null)
     {
         if (plan is null) throw new InvalidOperationException("An approved plan is required.");
         var bounds = Screen.PrimaryScreen?.Bounds
@@ -120,6 +120,14 @@ public sealed class ComputerControlService
                     token.ThrowIfCancellationRequested();
                     PressShortcut(action.Key ?? string.Empty);
                     report($"Pressed {action.Key}.");
+                    break;
+
+                case "invoke":
+                    token.ThrowIfCancellationRequested();
+                    if (desktopContext is null)
+                        throw new InvalidOperationException("Accessible control execution is unavailable.");
+                    desktopContext.InvokeElement(action.ElementId);
+                    report($"Activated accessible control {action.ElementId}.");
                     break;
 
                 case "wait":
