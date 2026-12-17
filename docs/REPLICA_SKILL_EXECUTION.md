@@ -125,5 +125,8 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Stage 6 begins with the already passing Stage 5 test baseline (16/16) and adds direct planner integration tests and expanded safety-policy edge cases.
 - Added tests for multimodal request construction (instruction, accessibility outline and PNG payload), successful response parsing, malformed provider envelopes, and rejection of unknown action properties.
 - Expanded safety tests for case-insensitive approved shortcuts, invalid wait bounds, overlong text, unexpected press fields, null actions and null plan messages.
-- New test commits: `a0e93d3` (planner integration), `7b7dc5e` (safety boundaries). These changes require a new Windows Actions run; do not claim them as passing until CI finishes.
+- New test commits: `a0e93d3` (planner integration), `7b7dc5e` (safety boundaries). Windows Actions run #100 for commit `7b7dc5e0a8a8cfe3f6e8cf2026f39f6579f3a0b7` completed successfully: Release build passed and **26/26 tests passed**, with zero failures and zero skips. Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49956642386.
 - Windows interactive manual verification remains required. A checklist is maintained in `docs/WINDOWS_MANUAL_TEST_PLAN.md`; no real-device test is claimed from hosted CI.
+
+
+- Stage 6 automated-test gate is verified on Windows CI run #100. Stage 6 remains in progress because the interactive Windows manual cases in `docs/WINDOWS_MANUAL_TEST_PLAN.md` have not been executed on a real Windows desktop; do not claim that runtime acceptance gate as complete.
