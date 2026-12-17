@@ -242,7 +242,7 @@ public partial class MainWindow : Window
                     {
                         SetStatus($"Executing step {completedCycles + 1}…");
                         await _computer.ExecuteAsync(currentPlan, () => _stopped,
-                            text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token);
+                            text => Dispatcher.Invoke(() => SetStatus(text)), _cts.Token, _desktopContext);
                         completedActions.AddRange(currentPlan.Actions.Select(a => a.ToString()));
                         _history.Record("Checkpoint", $"Completed action batch {completedCycles + 1}");
                     }
