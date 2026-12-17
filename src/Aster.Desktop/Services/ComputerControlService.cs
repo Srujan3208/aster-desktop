@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Keys = System.Windows.Forms.Keys;
+using Screen = System.Windows.Forms.Screen;
 using Aster.Desktop.Models;
 
 namespace Aster.Desktop.Services;
@@ -13,6 +15,7 @@ public sealed class ComputerControlService
     private const uint KeyEventUnicode = 0x0004;
     private const uint InputMouse = 0;
     private const uint InputKeyboard = 1;
+    private static readonly TimeSpan MaximumTaskDuration = TimeSpan.FromMinutes(5);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetCursorPos(int x, int y);
@@ -74,11 +77,24 @@ public sealed class ComputerControlService
     public async Task ExecuteAsync(AutomationPlan plan, Func<bool> stopped,
         Action<string> report, CancellationToken token)
     {
+        if (plan is null) throw new InvalidOperationException("An approved plan is required.");
+        var bounds = Screen.PrimaryScreen?.Bounds
+            ?? throw new InvalidOperationException("The primary display is unavailable.");
+        SafetyPolicy.Validate(plan, bounds.Width, bounds.Height);
+
+        var taskClock = Stopwatch.StartNew();
         GetCursorPos(out var expectedCursor);
         foreach (var action in plan.Actions)
         {
             token.ThrowIfCancellationRequested();
             if (stopped()) throw new OperationCanceledException("Stopped by user.");
+            if (taskClock.Elapsed > MaximumTaskDuration)
+                throw new TimeoutException("The task exceeded Aster's five-minute execution limit.");
+
+            // Revalidate immediately before dispatch in case the plan or display changed.
+            bounds = Screen.PrimaryScreen?.Bounds
+                ?? throw new InvalidOperationException("The primary display is unavailable.");
+            SafetyPolicy.ValidateAction(action, bounds.Width, bounds.Height);
 
             switch (action.Type.ToLowerInvariant())
             {
@@ -121,7 +137,9 @@ public sealed class ComputerControlService
                     throw new InvalidOperationException($"Unsupported action '{action.Type}'.");
             }
 
-            await Task.Delay(160, token);
+            await Task.Delay(80, token);
+            if (taskClock.Elapsed > MaximumTaskDuration)
+                throw new TimeoutException("The task exceeded Aster's five-minute execution limit.");
             if (GetCursorPos(out var currentCursor) &&
                 (currentCursor.X != expectedCursor.X || currentCursor.Y != expectedCursor.Y))
                 throw new OperationCanceledException("Manual cursor movement detected. Automation yielded control to you.");
