@@ -9,16 +9,15 @@ namespace Aster.Desktop.Services;
 
 public sealed class ComputerControlService
 {
+    private const uint MouseMove = 0x0001;
     private const uint LeftDown = 0x0002;
     private const uint LeftUp = 0x0004;
+    private const uint MouseAbsolute = 0x8000;
     private const uint KeyUp = 0x0002;
     private const uint KeyEventUnicode = 0x0004;
     private const uint InputMouse = 0;
     private const uint InputKeyboard = 1;
     private static readonly TimeSpan MaximumTaskDuration = TimeSpan.FromMinutes(5);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool SetCursorPos(int x, int y);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool GetCursorPos(out POINT point);
@@ -103,12 +102,9 @@ public sealed class ComputerControlService
                         ? captureService.MapCapturePointToScreen(action.X!.Value, action.Y!.Value, displaySize.Item1, displaySize.Item2)
                         : (X: action.X!.Value, Y: action.Y!.Value);
                     desktopContext?.EnsureClickIsSafe(target.X, target.Y);
-                    if (!SetCursorPos(target.X, target.Y))
-                        throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not position the pointer.");
                     expectedCursor = new POINT { X = target.X, Y = target.Y };
-                    await Task.Delay(50, token);
                     token.ThrowIfCancellationRequested();
-                    SendMouseButton(LeftDown);
+                    SendMouseMoveAndButton(target.X, target.Y, displaySize.Item1, displaySize.Item2);
                     try
                     {
                         await Task.Delay(25, token);
@@ -232,6 +228,42 @@ public sealed class ComputerControlService
         "S" => Keys.S, "F" => Keys.F, "L" => Keys.L,
         _ => throw new InvalidOperationException("Unsupported key.")
     };
+
+    private static void SendMouseMoveAndButton(int x, int y, int screenWidth, int screenHeight)
+    {
+        if (screenWidth <= 1 || screenHeight <= 1)
+            throw new InvalidOperationException("The primary display dimensions are invalid.");
+
+        var absoluteX = (int)Math.Round((double)x * 65535 / (screenWidth - 1));
+        var absoluteY = (int)Math.Round((double)y * 65535 / (screenHeight - 1));
+        var inputs = new[]
+        {
+            new INPUT
+            {
+                Type = InputMouse,
+                Data = new InputUnion
+                {
+                    Mouse = new MOUSEINPUT
+                    {
+                        Dx = absoluteX,
+                        Dy = absoluteY,
+                        Flags = MouseMove | MouseAbsolute
+                    }
+                }
+            },
+            new INPUT
+            {
+                Type = InputMouse,
+                Data = new InputUnion { Mouse = new MOUSEINPUT { Flags = LeftDown } }
+            }
+        };
+        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != inputs.Length)
+        {
+            // If Windows accepted the button-down but rejected the rest, release defensively.
+            try { SendMouseButton(LeftUp); } catch { }
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows could not complete the mouse click.");
+        }
+    }
 
     private static void SendMouseButton(uint flags)
     {
