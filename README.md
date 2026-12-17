@@ -41,11 +41,13 @@ dotnet run --project src/Aster.Desktop/Aster.Desktop.csproj
 
 ## Publish
 
+Run on Windows with the .NET SDK and .NET Framework 4.8.1 targeting pack:
+
 ```powershell
-./scripts/publish.ps1 -Runtime win-x64
+./scripts/publish.ps1 -Configuration Release
 ```
 
-Output: `artifacts/publish/win-x64/`. This is a self-contained folder publish, not a signed MSIX installer.
+The script creates `artifacts/publish/AsterDesktop-windows-net481.zip` and a SHA-256 checksum. This is a framework-dependent preview package; .NET Framework 4.8.1 must be installed. It is not a signed installer, MSIX package or auto-updater. See [Windows deployment and artifact verification](docs/DEPLOYMENT.md).
 
 ## Privacy and safety
 
@@ -59,7 +61,7 @@ Output: `artifacts/publish/win-x64/`. This is a self-contained folder publish, n
 
 ## Project methodology
 
-See the [Aster brand system](docs/BRAND.md), [privacy and data-flow notice](docs/PRIVACY.md), and [launch readiness plan](docs/LAUNCH.md). See [the 11-stage execution tracker](docs/REPLICA_SKILL_EXECUTION.md), [capability gap analysis](docs/CAPABILITY_GAP_ANALYSIS.md), [go-to-market strategy](docs/GO_TO_MARKET.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [threat model](docs/THREAT_MODEL.md), [automated testing](docs/TESTING.md) and [Windows manual test plan](docs/WINDOWS_MANUAL_TEST_PLAN.md).
+See the [Aster brand system](docs/BRAND.md), [privacy and data-flow notice](docs/PRIVACY.md), [launch readiness plan](docs/LAUNCH.md), and [Windows deployment guide](docs/DEPLOYMENT.md). See [the 11-stage execution tracker](docs/REPLICA_SKILL_EXECUTION.md), [capability gap analysis](docs/CAPABILITY_GAP_ANALYSIS.md), [go-to-market strategy](docs/GO_TO_MARKET.md), [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md), [threat model](docs/THREAT_MODEL.md), [automated testing](docs/TESTING.md) and [Windows manual test plan](docs/WINDOWS_MANUAL_TEST_PLAN.md).
 
 ## License
 
