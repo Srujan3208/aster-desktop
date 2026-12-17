@@ -295,3 +295,25 @@ The original 11-stage replica-skill methodology remains complete as a research/d
 - Add robust semantic locator matching and recovery for changing/dynamic UI trees.
 - Add independent post-action verification and better handling of stale elements across dialogs/navigation.
 - Test on real Windows 10/11 with Narrator, elevated apps, DPI scaling and different UI frameworks.
+
+
+## Post-methodology product remediation — target-window and display geometry slice
+
+- Aster now temporarily hides its WPF workspace before each still capture, reads the underlying foreground application's accessibility outline, captures the desktop, then restores its own window.
+- The target foreground HWND and process ID are retained only for the current observation. Before every action, the executor verifies the observed HWND still exists and belongs to the captured process, then activates that target window. This prevents clicks and typing from accidentally landing in Aster's own workspace.
+- Screenshot coordinates are validated in the actual captured-image coordinate space and mapped to physical primary-display coordinates before SendInput. If display dimensions change after planning, click dispatch fails closed.
+- Added Per-Monitor V2 DPI awareness to the application manifest.
+- Added sensitive target guards: UIA-detected password/sensitive bounding boxes cannot be clicked; text entry is blocked when the focused control is password/sensitive or cannot be verified.
+- Added automated coordinate-mapping tests and manual acceptance cases WIN-022 through WIN-025 for high-DPI mapping, target focus, sensitive controls and mixed-DPI monitors.
+
+### Verification evidence
+
+- Windows Actions run #188 for commit `3bc000d42fcdbbad63fbc778d2a58be1fd6cfc8d` completed successfully: Release build, safety-policy tests and installer artifact upload passed.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49965667866
+- Windows Actions run #190 for commit `4fff40a046b9e81fd98a4ab92d301cfde6ee9797` completed successfully after adding Per-Monitor V2 manifest settings.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49965778861
+- Windows Actions run #191 for commit `bc78ff56742030066ca6a271ef65ac418b61a73f` completed successfully: Release build, safety-policy tests, installer compile and artifact upload passed.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49965810008
+- Latest installer from run #191: artifact `AsterDesktop-Windows-Installer`, ID `17075627900`, size 2,511,149 bytes, expires 31 December 2026. Archive SHA-256 digest: `72030a433a9ec3294156cbf6ac7c28c9e6778b60b5bfe8d97432e02a2d882341`.
+- Runs #193–#194 include additional sensitive-label and foreground-state hardening; their verification is pending at the time of this tracker update.
+- Hosted CI is not a substitute for the physical Windows acceptance cases. WIN-001 through WIN-025 remain pending until executed on a real interactive Windows desktop.
