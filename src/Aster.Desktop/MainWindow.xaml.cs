@@ -42,6 +42,7 @@ public partial class MainWindow : Window
     private string? _pendingRedirect;
     private string _activeTaskGoal = string.Empty;
     private bool _isCheckingForUpdates;
+    private bool _updateCheckDeferred;
     private string? _lastPromptedUpdateVersion;
 
     public MainWindow()
@@ -101,13 +102,25 @@ public partial class MainWindow : Window
 
     private async Task CheckForUpdatesAsync()
     {
-        if (!_updates.IsInstalled || _isExecuting || _isCheckingForUpdates) return;
+        if (!_updates.IsInstalled) return;
+        if (_isExecuting)
+        {
+            _updateCheckDeferred = true;
+            return;
+        }
+        if (_isCheckingForUpdates) return;
 
         _isCheckingForUpdates = true;
         try
         {
             SetStatus("Checking for updates…");
             var update = await _updates.CheckAndDownloadAsync();
+            if (_isExecuting)
+            {
+                _updateCheckDeferred = true;
+                SetStatus("Update downloaded — installation will wait until the current task finishes");
+                return;
+            }
             if (update is null)
             {
                 SetStatus("Ready");
@@ -397,6 +410,11 @@ public partial class MainWindow : Window
             StopButton.IsEnabled = false;
             RunPlanButton.IsEnabled = false;
             _plan = null;
+            if (_updateCheckDeferred)
+            {
+                _updateCheckDeferred = false;
+                Dispatcher.BeginInvoke(new Action(async () => await CheckForUpdatesAsync()));
+            }
         }
     }
 
