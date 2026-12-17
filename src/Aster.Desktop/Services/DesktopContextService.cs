@@ -83,7 +83,7 @@ public sealed class DesktopContextService
                         if (safeName.Length > MaxNameLength) safeName = safeName.Substring(0, MaxNameLength);
 
                         string? elementId = null;
-                        if (current.IsEnabled && !current.IsOffscreen &&
+                        if (current.ProcessId == _snapshotProcessId && current.IsEnabled && !current.IsOffscreen &&
                             !ContainsSensitiveControlName(safeName) &&
                             element.TryGetCurrentPattern(InvokePattern.Pattern, out _))
                         {
@@ -123,6 +123,9 @@ public sealed class DesktopContextService
     {
         if (_snapshotForegroundHandle == IntPtr.Zero || !IsWindow(_snapshotForegroundHandle))
             throw new InvalidOperationException("The observed target window is no longer available.");
+        GetWindowThreadProcessId(_snapshotForegroundHandle, out var targetProcessId);
+        if (unchecked((int)targetProcessId) != _snapshotProcessId)
+            throw new InvalidOperationException("The observed window handle no longer belongs to the captured application.");
         if (GetForegroundWindow() == _snapshotForegroundHandle) return;
         if (!SetForegroundWindow(_snapshotForegroundHandle) ||
             GetForegroundWindow() != _snapshotForegroundHandle)
