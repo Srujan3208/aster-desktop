@@ -18,7 +18,6 @@ public sealed class AvailableUpdate
 public sealed class UpdateService
 {
     private const string ReleasesApi = "https://api.github.com/repos/Srujan3208/aster-desktop/releases?per_page=30";
-    private const string RepositoryUrl = "https://github.com/Srujan3208/aster-desktop";
     private const long MaximumInstallerBytes = 100L * 1024 * 1024;
     private static readonly HttpClient Client = CreateClient();
 
@@ -94,24 +93,17 @@ public sealed class UpdateService
         ValidateReleaseAssetUrl(installerUrl);
         ValidateReleaseAssetUrl(checksumUrl);
 
-        var checksumText = await Client.GetStringAsync(checksumUrl!).ConfigureAwait(false);
+        using var checksumResponse = await Client.GetAsync(checksumUrl!, cancellationToken).ConfigureAwait(false);
+        checksumResponse.EnsureSuccessStatusCode();
+        var checksumText = await checksumResponse.Content.ReadAsStringAsync().ConfigureAwait(false);
         var expectedHash = ParseSha256(checksumText);
-        using var installerResponse = await Client.GetAsync(installerUrl!, HttpCompletionOption.ResponseContentRead, cancellationToken)
+
+        using var installerResponse = await Client.GetAsync(installerUrl!, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
         installerResponse.EnsureSuccessStatusCode();
         if (installerResponse.Content.Headers.ContentLength is long contentLength &&
             (contentLength <= 0 || contentLength > MaximumInstallerBytes))
             throw new InvalidDataException("The update installer has an invalid file size.");
-        var installerBytes = await installerResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (installerBytes.LongLength == 0 || installerBytes.LongLength > MaximumInstallerBytes)
-            throw new InvalidDataException("The update installer has an invalid file size.");
-
-        string actualHash;
-        using (var sha256 = SHA256.Create())
-            actualHash = BitConverter.ToString(sha256.ComputeHash(installerBytes)).Replace("-", string.Empty).ToLowerInvariant();
-        if (!FixedTimeEquals(expectedHash, actualHash))
-            throw new CryptographicException("The downloaded update failed SHA-256 integrity verification.");
 
         var updateDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -121,8 +113,32 @@ public sealed class UpdateService
         var temporaryPath = installerPath + ".download";
         try
         {
+            string actualHash;
+            long totalBytes = 0;
+            using (var input = await installerResponse.Content.ReadAsStreamAsync().ConfigureAwait(false))
             using (var output = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
-                await output.WriteAsync(installerBytes, 0, installerBytes.Length, cancellationToken).ConfigureAwait(false);
+            using (var sha256 = SHA256.Create())
+            {
+                var buffer = new byte[64 * 1024];
+                int bytesRead;
+                while ((bytesRead = await input.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    totalBytes += bytesRead;
+                    if (totalBytes > MaximumInstallerBytes)
+                        throw new InvalidDataException("The update installer exceeds the maximum permitted size.");
+                    sha256.TransformBlock(buffer, 0, bytesRead, buffer, 0);
+                    await output.WriteAsync(buffer, 0, bytesRead, cancellationToken).ConfigureAwait(false);
+                }
+                if (totalBytes == 0)
+                    throw new InvalidDataException("The update installer is empty.");
+                sha256.TransformFinalBlock(new byte[0], 0, 0);
+                actualHash = BitConverter.ToString(sha256.Hash!).Replace("-", string.Empty).ToLowerInvariant();
+                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            if (!FixedTimeEquals(expectedHash, actualHash))
+                throw new CryptographicException("The downloaded update failed SHA-256 integrity verification.");
+
             if (File.Exists(installerPath)) File.Delete(installerPath);
             File.Move(temporaryPath, installerPath);
         }
