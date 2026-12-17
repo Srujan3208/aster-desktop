@@ -73,3 +73,13 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 - Current execution remains sequential and plan-based: capture once, request a JSON plan, validate it, obtain explicit approval, then execute. Voice recognition is a separate Windows speech-recognition session; voice output uses local System.Speech. This is not full-duplex streaming and does not support conversational mid-task redirection yet.
 - Current computer control yields on observed cursor movement and supports cancellation, but keyboard-only manual intervention is not comprehensively detected. Do not describe input arbitration as complete.
 - Stage 4 remains in progress. The next implementation gates are continuous permissioned capture/stream transport, full-duplex voice transport and turn-taking, user-visible overlay annotations, safe live redirection/state management, robust keyboard/mouse arbitration, diagnostics, packaging/updating, and real Windows desktop E2E verification.
+
+## Stage 4 physical-input arbitration — 2026-12-17
+
+- Added `UserInputMonitor`, which installs low-level Windows keyboard and mouse hooks while an approved action plan is executing. Physical keyboard key-down, mouse movement, button and wheel input cancels the current plan; Windows-injected events are ignored so Aster's own SendInput/keybd_event operations do not cancel themselves.
+- The monitor is created only after the user approves execution and is disposed when execution exits. The cancellation path records a metadata-only manual-takeover event and uses the existing cancellation token and stop state.
+- Follow-up compatibility correction avoids `ObjectDisposedException.ThrowIf`, which is not part of the .NET Framework 4.8.1 target surface.
+- Commits: `b8b47de` (hook service), `8333dc4` (execution integration), `a9dbc14` (net481 compatibility).
+- Previous default-branch Windows Actions run 67 for commit `9303399` completed successfully. This is baseline evidence only; the new hook integration has not yet been compiled or tested by Actions.
+- Limitations to validate: low-level hooks depend on the interactive Windows desktop and may not observe input from secure desktops or elevated/inaccessible sessions. The hook is a user-takeover safety signal, not a complete guarantee against all forms of external control. A real Windows interactive test must confirm agent-injected pointer movement is not misclassified and that physical movement immediately cancels execution.
+- Stage 4 remains in progress. Continuous screen video, streaming full-duplex voice, live annotations, true mid-task replanning, diagnostics, installer/update and real desktop end-to-end validation remain open.
