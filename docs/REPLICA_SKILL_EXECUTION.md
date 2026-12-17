@@ -317,3 +317,14 @@ The original 11-stage replica-skill methodology remains complete as a research/d
 - Latest installer from run #191: artifact `AsterDesktop-Windows-Installer`, ID `17075627900`, size 2,511,149 bytes, expires 31 December 2026. Archive SHA-256 digest: `72030a433a9ec3294156cbf6ac7c28c9e6778b60b5bfe8d97432e02a2d882341`.
 - Runs #193–#194 include additional sensitive-label and foreground-state hardening; their verification is pending at the time of this tracker update.
 - Hosted CI is not a substitute for the physical Windows acceptance cases. WIN-001 through WIN-025 remain pending until executed on a real interactive Windows desktop.
+
+
+## Post-methodology product remediation — injected pointer control
+
+- Replaced SetCursorPos-plus-click with an absolute-coordinate SendInput sequence that moves and presses the mouse button as injected input. The physical-input monitor can therefore distinguish agent-generated events from user takeover and should not cancel on Aster's own cursor movement.
+- Button release remains in a `finally` path, including cancellation during the click.
+- The Windows manual acceptance case WIN-010 explicitly checks that agent-injected events do not trigger false physical takeover.
+- Windows Actions run #196 for commit `4627413667ee258eed250b4ed1cc5590727b2c16` completed successfully: Release build, safety-policy tests, installer compile and artifact upload passed.
+  - Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49966062666
+- Installer artifact `AsterDesktop-Windows-Installer`, ID `17075178871`, size 2,511,480 bytes, expires 31 December 2026. Archive SHA-256 digest: `46834aa705821f6b9d4b7c1a0dab7adfc5a1eaa051b74b7ed1afdb1e56e649ea`.
+- Follow-up commits #197 and #198 include a type-safe SendInput count comparison and additional sensitive control labels; #197 passed and #198 was still running when this section was written.
