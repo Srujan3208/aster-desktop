@@ -11,8 +11,8 @@ namespace Aster.Desktop.Services;
 public sealed class AvailableUpdate
 {
     public Version Version { get; set; } = new Version(0, 0);
-    public string InstallerPath { get; init; } = string.Empty;
-    public string TagName { get; init; } = string.Empty;
+    public string InstallerPath { get; set; } = string.Empty;
+    public string TagName { get; set; } = string.Empty;
 }
 
 public sealed class UpdateService
