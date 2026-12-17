@@ -92,6 +92,7 @@ public sealed class ComputerControlService
                 ?? throw new InvalidOperationException("The primary display is unavailable.");
             captureSize = captureService?.GetLastCaptureSize() ?? (bounds.Width, bounds.Height);
             SafetyPolicy.ValidateAction(action, captureSize.Item1, captureSize.Item2);
+            desktopContext?.ActivateObservedWindow();
 
             switch (action.Type.ToLowerInvariant())
             {
