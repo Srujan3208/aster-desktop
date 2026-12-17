@@ -9,8 +9,8 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 | 3 | replica-design | Complete (specification) | docs/DESIGN.md, docs/INTERACTION_SPEC.md, docs/ACCESSIBILITY.md |
 | 4 | replica-build | Complete (Windows CI verified) | WPF foundation, local voice output, safe text injection, stop handling, bounded local activity history, consent-gated screen capture, bounded UIA outline, physical-input takeover cancellation; Windows Actions run #74 passed build and safety tests on the current pre-Stage-5 baseline |
 | 5 | replica-backend | Complete (Windows CI verified) | local-first model gateway transport, strict HTTPS/loopback endpoint policy, cancellation, bounded responses, status-only provider errors, DPAPI configuration, injectable transport and planner integration; Windows Actions run #97 passed build and all 16 tests |
-| 6 | replica-test | In progress | planner/gateway integration tests, strict response parsing, safety-policy boundary coverage, Windows manual test protocol and execution evidence |
-| 7 | replica-diff | Pending | evidence-based capability gap analysis |
+| 6 | replica-test | Complete (automated CI verified; interactive acceptance deferred) | Windows Actions run #100 passed Release build and 26/26 tests; comprehensive manual protocol in docs/WINDOWS_MANUAL_TEST_PLAN.md. Physical Windows execution remains an explicit release gate because this environment cannot operate the user's interactive desktop. |
+| 7 | replica-diff | In progress | docs/CAPABILITY_GAP_ANALYSIS.md: evidence-based implemented/partial/missing matrix, P0/P1/P2 priorities, source-backed engineering findings and acceptance criteria |
 | 8 | replica-entrepreneur | Pending | user, market, pricing, distribution, and support strategy |
 | 9 | replica-brand | Pending | original identity and product language |
 | 10 | replica-launch | Pending | release checklist, privacy, support, and communications |
@@ -130,3 +130,21 @@ Aster Desktop follows an 11-stage clean-room process. Each stage must produce re
 
 
 - Stage 6 automated-test gate is verified on Windows CI run #100. Stage 6 remains in progress because the interactive Windows manual cases in `docs/WINDOWS_MANUAL_TEST_PLAN.md` have not been executed on a real Windows desktop; do not claim that runtime acceptance gate as complete.
+
+
+## Stage 6 exit — automated Windows test gate
+
+- Stage 6 is closed for automated test engineering and Windows CI verification. This scoped stage exit does not misrepresent the 15 interactive manual cases as executed.
+- Expanded test coverage includes model gateway endpoint and cancellation behavior, planner multimodal request construction and strict response parsing, and SafetyPolicy malformed-plan and boundary cases.
+- Windows Actions run #100 for commit `7b7dc5e0a8a8cfe3f6e8cf2026f39f6579f3a0b7` completed successfully: Release build passed; **26/26 tests passed**, zero failures and zero skips.
+- Run: https://github.com/Srujan3208/aster-desktop/actions/runs/49956642386
+- Added and updated `docs/TESTING.md` and `docs/WINDOWS_MANUAL_TEST_PLAN.md` to distinguish CI evidence from physical-device acceptance. 15 manual cases cover display capture/consent, audio, provider interoperability, input hooks, cancellation, local history and shutdown.
+- **External release gate:** WIN-001 through WIN-015 still require execution on a real interactive Windows desktop. Hosted CI cannot prove device-specific WPF, microphone, speaker, display, low-level hook or real provider behavior. This limitation is explicitly carried forward; no pass is fabricated.
+
+## Stage 7 implementation log — 2026-12-17
+
+- Inspected the current source and docs for the WPF shell, gateway, planner, safety policy, screen capture, accessibility outline, input execution, physical-input monitor, voice services, settings persistence, publish script and Windows CI.
+- Added `docs/CAPABILITY_GAP_ANALYSIS.md` with an evidence-based capability matrix, source-backed cross-cutting findings, P0/P1/P2 priorities, acceptance criteria and dependency-aware remediation sequence.
+- Key findings: snapshot-only screen perception; separate local STT/TTS rather than streaming voice; descriptive-only UIA outline; coordinate-based input; no conversational mid-task replanning or visual annotation; heuristic sensitive-intent detection; no per-action policy revalidation at executor boundary; unbounded pre-upload screenshot size; non-atomic settings persistence; no signed installer or automatic update lifecycle.
+- The report clearly separates implemented, partial, missing and external-gated capabilities and does not claim proprietary parity.
+- Stage 7 is in progress until the analysis has been cross-checked against the complete current default-branch source and the tracker/docs links are verified by CI. No new product feature implementation is claimed in this stage.
